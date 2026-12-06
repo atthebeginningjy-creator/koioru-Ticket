@@ -64,11 +64,14 @@
   <!-- ==================== 1. ファン向け チケット購入＆応援画面 ==================== -->
   <div id="userView" class="max-w-2xl w-full mx-auto px-2 sm:px-4 pt-3 pb-16 space-y-6">
 
-    <!-- 🌸 フライヤーポスター ヘッダーエリア（サイド余白ゼロ・横幅100%いっぱい表示） -->
+    <!-- 未設定時の開発・検証用バナー（実値を設定すると自動で非表示になります） -->
+    <div id="configWarningBanner" class="hidden bg-rose-950 border-2 border-rose-400 text-rose-100 rounded-2xl p-4 text-xs sm:text-sm font-bold">
+      ⚠️ APP_CONFIG（Firebase設定およびCloud FunctionsのAPI URL）が未設定です。ステージング・本番反映前に実値を設定してください。
+    </div>
+
+    <!-- 🌸 フライヤーポスター ヘッダーエリア -->
     <header class="rounded-3xl overflow-hidden shadow-2xl border-2 border-amber-400/70 bg-slate-950 text-center">
-      <img src="poster.jpg" alt="恋するオルゴール ライブポスター"
-           onerror="this.onerror=null;this.src='きらめく「恋するオルゴール」ライブポスター.png';"
-           class="w-full h-auto block" />
+      <img id="posterImg" src="https://atthebeginningjy-creator.github.io/koioru-Ticket/%E3%81%8D%E3%82%89%E3%82%81%E3%81%8F%E3%80%8C%E6%81%8B%E3%81%99%E3%82%8B%E3%82%AA%E3%83%AB%E3%82%B4%E3%83%BC%E3%83%AB%E3%80%8D%E3%83%A9%E3%82%A4%E3%83%96%E3%83%9D%E3%82%B9%E3%82%BF%E3%83%BC.png" alt="恋するオルゴール ライブポスター" class="w-full h-auto block" />
       <div class="bg-gradient-to-r from-indigo-950 via-slate-900 to-indigo-950 py-3 px-3 border-t border-amber-400/40">
         <span class="inline-block bg-amber-400 text-slate-950 text-sm sm:text-base font-black px-6 py-1.5 rounded-full shadow">
           ✨ 4部作完結記念・卒業コンサート チケット受付 ✨
@@ -168,21 +171,28 @@
       </div>
     </section>
 
-    <!-- 🎫 購入申込後の「お支払い案内 ＆ 電子チケット」表示エリア -->
+    <!-- 🎫 本人確認後の「お支払い案内 ＆ ご自身の『発送待ち／発送済み』・電子チケット」表示エリア -->
     <section id="myTicketSection" class="hidden glass-card rounded-3xl p-5 sm:p-6 border-2 border-amber-400 shadow-2xl space-y-5">
-      <div class="flex items-center justify-between border-b border-amber-400/30 pb-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-400/30 pb-3">
         <div>
-          <span class="bg-amber-400 text-slate-950 text-xs font-black px-3 py-0.5 rounded-full">お申込控え</span>
-          <h2 class="text-lg sm:text-xl font-black text-amber-300 mt-1">✨ お申し込みありがとうございます！</h2>
+          <span class="bg-amber-400 text-slate-950 text-xs font-black px-3 py-0.5 rounded-full">あなたのご注文状況</span>
+          <h2 class="text-lg sm:text-xl font-black text-amber-300 mt-1">✨ お申込控え・発送状況の確認</h2>
         </div>
-        <button type="button" onclick="scrollToFormForAdditional()" class="text-xs sm:text-sm font-bold underline text-slate-300 hover:text-white">
-          追加で申し込む
-        </button>
+        <div class="flex items-center gap-3">
+          <button type="button" id="refreshMyOrdersBtn" class="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-400/40 text-xs font-black px-3 py-1.5 rounded-lg cursor-pointer">
+            🔄 最新状況に更新
+          </button>
+          <button type="button" id="scrollToFormBtn" class="text-xs sm:text-sm font-bold underline text-slate-300 hover:text-white cursor-pointer">
+            追加で申し込む
+          </button>
+        </div>
       </div>
 
       <div id="paymentInstructionBox" class="bg-slate-950/95 rounded-2xl p-4 sm:p-5 border border-pink-400/60 space-y-4 text-sm sm:text-base"></div>
       <div id="issuedTicketsContainer" class="space-y-4"></div>
     </section>
+
+
 
     <!-- 📝 チケット購入申し込みフォーム -->
     <section id="orderFormSection" class="glass-card rounded-3xl p-5 sm:p-6 shadow-xl space-y-5">
@@ -200,7 +210,7 @@
         <label class="block text-sm sm:text-base font-black text-amber-100 mb-1.5">
           ① お申込者のお名前 <span class="text-pink-400">*</span>
         </label>
-        <input type="text" id="buyerName" oninput="syncNamesIfEmpty()" placeholder="例：オルゴール 花子"
+        <input type="text" id="buyerName" placeholder="例：オルゴール 花子"
           class="w-full h-12 bg-slate-900/90 border border-slate-600 focus:border-amber-400 rounded-xl px-4 text-base text-white font-bold focus:outline-none" />
       </div>
 
@@ -209,6 +219,7 @@
         <label class="block text-sm sm:text-base font-black text-amber-100 mb-1.5">
           ② メールアドレス <span class="text-pink-400">*</span>
         </label>
+        <p class="text-xs text-slate-300 mb-1.5">※発送状況や電子チケットの再確認リンク送信にも使用しますので、受信可能なアドレスをご入力ください。</p>
         <input type="email" id="buyerEmail" placeholder="例：example@email.com"
           class="w-full h-12 bg-slate-900/90 border border-slate-600 focus:border-amber-400 rounded-xl px-4 text-base text-white font-bold focus:outline-none" />
       </div>
@@ -220,19 +231,18 @@
           <span class="text-xs sm:text-sm font-bold text-amber-300 ml-1">（1枚 <span id="unitPriceLabel">3,500</span>円）</span>
         </label>
 
-        <!-- 3列均等ボタン（高さh-20統一） -->
         <div class="grid grid-cols-3 gap-2.5 text-center">
-          <button type="button" onclick="selectSessionType('day')" id="btnSession_day"
+          <button type="button" id="btnSession_day" data-session="day"
             class="h-20 px-2 rounded-xl border-2 border-amber-400 bg-amber-400/20 flex flex-col items-center justify-center transition shadow-md cursor-pointer">
             <span class="font-black text-sm sm:text-base text-sky-300">☀️ 昼公演</span>
             <span class="text-xs text-slate-300 mt-1 font-bold">13:00開演</span>
           </button>
-          <button type="button" onclick="selectSessionType('night')" id="btnSession_night"
+          <button type="button" id="btnSession_night" data-session="night"
             class="h-20 px-2 rounded-xl border border-slate-700 bg-slate-900/60 hover:border-slate-500 flex flex-col items-center justify-center transition opacity-75 cursor-pointer">
             <span class="font-black text-sm sm:text-base text-purple-300">🌙 夜公演</span>
             <span class="text-xs text-slate-300 mt-1 font-bold">17:30開演</span>
           </button>
-          <button type="button" onclick="selectSessionType('both')" id="btnSession_both"
+          <button type="button" id="btnSession_both" data-session="both"
             class="h-20 px-2 rounded-xl border border-slate-700 bg-slate-900/60 hover:border-slate-500 flex flex-col items-center justify-center transition opacity-75 cursor-pointer">
             <span class="font-black text-sm sm:text-base text-amber-300">✨ 昼・夜両方</span>
             <span class="text-xs text-slate-300 mt-1 font-bold">両公演参加</span>
@@ -242,38 +252,38 @@
         <div class="bg-slate-900/80 rounded-xl p-4 border border-slate-700 space-y-3 text-sm sm:text-base">
           <div id="dayQtyRow" class="flex items-center justify-between gap-2">
             <span class="font-bold text-sky-200">☀️ 昼公演（12:00開場・13:00開演）の枚数</span>
-            <select id="dayQtySelect" onchange="updateTotalAmount()" class="h-10 bg-slate-800 border border-sky-400/60 rounded-lg px-3.5 font-black text-base text-white cursor-pointer">
+            <select id="dayQtySelect" class="h-10 bg-slate-800 border border-sky-400/60 rounded-lg px-3.5 font-black text-base text-white cursor-pointer">
               <option value="1">1枚</option><option value="2">2枚</option><option value="3">3枚</option><option value="4">4枚</option><option value="5">5枚</option><option value="6">6枚</option><option value="7">7枚</option><option value="8">8枚</option><option value="9">9枚</option><option value="10">10枚</option>
             </select>
           </div>
           <div id="nightQtyRow" class="hidden flex items-center justify-between gap-2">
             <span class="font-bold text-purple-200">🌙 夜公演（16:30開場・17:30開演）の枚数</span>
-            <select id="nightQtySelect" onchange="updateTotalAmount()" class="h-10 bg-slate-800 border border-purple-400/60 rounded-lg px-3.5 font-black text-base text-white cursor-pointer">
+            <select id="nightQtySelect" class="h-10 bg-slate-800 border border-purple-400/60 rounded-lg px-3.5 font-black text-base text-white cursor-pointer">
               <option value="1">1枚</option><option value="2">2枚</option><option value="3">3枚</option><option value="4">4枚</option><option value="5">5枚</option><option value="6">6枚</option><option value="7">7枚</option><option value="8">8枚</option><option value="9">9枚</option><option value="10">10枚</option>
             </select>
           </div>
         </div>
       </div>
 
-      <!-- ④ チケットの種類（2列均等ボタン・高さh-24統一） -->
+      <!-- ④ チケットの種類 -->
       <div class="space-y-3">
         <label class="block text-sm sm:text-base font-black text-amber-100">
           ④ チケットの種類 <span class="text-pink-400">*</span>
         </label>
         <div class="grid grid-cols-2 gap-3">
-          <button type="button" onclick="selectTicketFormat('electronic')" id="btnFormat_electronic"
+          <button type="button" id="btnFormat_electronic" data-format="electronic"
             class="h-24 p-3.5 rounded-xl border-2 border-amber-400 bg-amber-400/20 text-left flex flex-col justify-between transition shadow-md cursor-pointer">
             <div class="font-black text-sm sm:text-base text-amber-300">📱 電子チケット</div>
             <div class="text-xs text-slate-200 leading-snug font-bold">スマホ画面に表示（送料無料・0円）</div>
           </button>
-          <button type="button" onclick="selectTicketFormat('paper')" id="btnFormat_paper"
+          <button type="button" id="btnFormat_paper" data-format="paper"
             class="h-24 p-3.5 rounded-xl border border-slate-700 bg-slate-900/60 hover:border-slate-500 text-left flex flex-col justify-between transition opacity-75 cursor-pointer">
             <div class="font-black text-sm sm:text-base text-pink-300">✉️ 紙チケット郵送</div>
             <div class="text-xs text-slate-200 leading-snug font-bold">ご自宅へ実物チケット発送（送料＋120円）</div>
           </button>
         </div>
 
-        <!-- 📮 紙チケット発送先（お届け先のお名前入力欄付き） -->
+        <!-- 📮 紙チケット発送先 -->
         <div id="shippingAddressBox" class="hidden bg-pink-950/35 border-2 border-pink-400/60 rounded-2xl p-4 space-y-3.5 text-sm">
           <div class="font-black text-pink-300 flex items-center justify-between border-b border-pink-400/30 pb-2">
             <span>📮 紙チケットの発送先（お届け先情報）</span>
@@ -306,40 +316,30 @@
         </div>
       </div>
 
-      <!-- ⑤ お支払い方法（2列均等ボタン・高さh-24統一） -->
+      <!-- ⑤ お支払い方法 -->
       <div class="space-y-3.5">
         <label class="block text-sm sm:text-base font-black text-amber-100">
           ⑤ お支払い方法 <span class="text-pink-400">*</span>
         </label>
         <div class="grid grid-cols-2 gap-3">
-          <button type="button" onclick="selectPaymentMethod('stripe')" id="btnPay_stripe"
+          <button type="button" id="btnPay_stripe" data-pay="stripe"
             class="h-24 p-3.5 rounded-xl border-2 border-amber-400 bg-amber-400/20 text-left flex flex-col justify-between transition shadow-md cursor-pointer">
             <div class="font-black text-sm sm:text-base text-emerald-300">💳 クレジットカード</div>
-            <div class="text-xs text-slate-200 leading-snug font-bold">お申込後にStripe決済画面へ進みます</div>
+            <div class="text-xs text-slate-200 leading-snug font-bold">選択した枚数・金額でそのままStripe決済へ進みます</div>
           </button>
-          <button type="button" onclick="selectPaymentMethod('bank')" id="btnPay_bank"
+          <button type="button" id="btnPay_bank" data-pay="bank"
             class="h-24 p-3.5 rounded-xl border border-slate-700 bg-slate-900/60 hover:border-slate-500 text-left flex flex-col justify-between transition opacity-75 cursor-pointer">
             <div class="font-black text-sm sm:text-base text-amber-300">🏦 銀行振込</div>
             <div class="text-xs text-slate-200 leading-snug font-bold">ドコモSMTBネット銀行へのお振込み</div>
           </button>
         </div>
 
-        <!-- 🚨 クレカ選択時：文字拡大＆点滅で絶対に気づかせるStripe枚数注意喚起 -->
-        <div id="stripeFormWarningBox" class="stripe-alert-flash border-4 rounded-2xl p-4 sm:p-5 space-y-3">
-          <div class="flex items-center justify-center sm:justify-start gap-2 text-amber-300 font-black text-base sm:text-xl blink-strong">
-            <span class="text-2xl">🚨</span>
-            <span>【最重要】Stripeの枚数を必ず揃えてください！</span>
-          </div>
-          <p class="text-white font-black text-sm sm:text-lg leading-relaxed text-center sm:text-left">
-            申込フォームの枚数とStripe決済画面の枚数は連動しません。<br>
-            次のStripe画面では、<span class="bg-amber-300 text-rose-950 px-2 py-0.5 rounded underline font-black">お申込みフォーム入力の枚数を入力し購入してください！</span>
-          </p>
-          <div id="stripeFormQtyReminder" class="bg-amber-300 text-slate-950 border-2 border-white rounded-xl py-3 px-3 text-center text-base sm:text-xl font-black shadow-lg">
-            👉 次のStripe画面で数量を【 1 】にしてご購入ください！
-          </div>
+        <!-- クレカ選択時：サーバー自動連動の案内 -->
+        <div id="stripeFormInfoBox" class="bg-emerald-950/50 border border-emerald-400/50 rounded-2xl p-4 text-xs sm:text-sm text-emerald-100 font-bold leading-relaxed">
+          ✅ 選択された公演・枚数・送料が自動で反映された専用Stripe決済画面へ進みます。決済完了後は自動で入金確認・発券されます。
         </div>
 
-        <!-- 🏦 銀行振込選択時：振込名義（お名前）入力ボックス -->
+        <!-- 🏦 銀行振込選択時：振込名義入力 -->
         <div id="bankFormNameBox" class="hidden bg-amber-950/40 border-2 border-amber-400/70 rounded-2xl p-4 space-y-2.5 text-sm">
           <div class="font-black text-amber-300 flex items-center gap-1.5 text-sm sm:text-base">
             <span>🏦</span>
@@ -370,28 +370,48 @@
 
       <p id="orderErrorMsg" class="hidden text-sm font-black text-rose-200 bg-rose-950 p-4 rounded-xl border border-rose-400"></p>
 
-      <button type="button" id="submitOrderBtn" onclick="submitOrder()"
+      <p id="salesState" class="text-center font-bold">ただいま新規のお申し込みを停止しています。</p>
+      <button hidden type="button" id="submitOrderBtn"
         class="w-full gold-bg hover:opacity-95 text-slate-950 font-black text-base sm:text-lg py-4 rounded-xl shadow-lg transition transform active:scale-95 cursor-pointer">
         ✨ この内容で申し込む（お支払い案内へ）
       </button>
     </section>
+
+    <!-- 📧 登録済みメールへの確認リンクで本人確認するエリア（既存購入者・再訪時共通） -->
+    <section class="glass-card rounded-3xl p-4 sm:p-5 shadow-lg space-y-3">
+      <h2 class="text-sm sm:text-base font-black text-amber-200 flex items-center gap-1.5">
+        <span>📦</span> ご自身の『発送待ち／発送済み』・電子チケット確認（メール本人確認）
+      </h2>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        すでにチケットをお申し込み済みの方は、申込時に登録されたメールアドレスを入力してください。本人確認用の専用リンクをメールでお送りします（リンクの有効期限は30分・1回限り有効）。
+      </p>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input type="email" id="statusEmailInput" placeholder="登録済みのメールアドレスを入力"
+          class="flex-1 h-11 bg-slate-900/90 border border-slate-600 focus:border-amber-400 rounded-xl px-3.5 text-sm text-white font-bold focus:outline-none" />
+        <button type="button" id="requestStatusLinkBtn"
+          class="h-11 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm px-5 rounded-xl shadow shrink-0 cursor-pointer">
+          📧 確認リンクを送信
+        </button>
+      </div>
+      <p id="statusLinkMsg" class="hidden text-xs font-bold leading-relaxed"></p>
+    </section>
   </div>
 
-  <!-- ==================== 2. 特典閲覧モーダル（2枚表示・スクロール対応） ==================== -->
+  <!-- ==================== 2. 特典閲覧モーダル ==================== -->
   <div id="rewardModal" class="fixed inset-0 z-50 hidden bg-black/85 flex items-center justify-center p-3 sm:p-4">
     <div class="bg-slate-900 border-2 border-amber-400 w-full max-w-lg rounded-3xl p-4 sm:p-6 space-y-4 shadow-2xl max-h-[90vh] flex flex-col">
       <div class="flex justify-between items-center border-b border-slate-700 pb-2.5 shrink-0">
         <h3 id="rewardModalTitle" class="font-black text-base sm:text-lg text-amber-300">🎁 特典コンテンツ</h3>
-        <button type="button" onclick="closeRewardModal()" class="text-2xl font-bold text-slate-400 hover:text-white">&times;</button>
+        <button type="button" id="closeRewardModalXBtn" class="text-2xl font-bold text-slate-400 hover:text-white cursor-pointer">&times;</button>
       </div>
       <div id="rewardModalBody" class="text-center space-y-5 text-sm text-slate-200 overflow-y-auto pr-1"></div>
-      <button type="button" onclick="closeRewardModal()" class="w-full bg-slate-800 hover:bg-slate-700 text-amber-300 font-black py-3 rounded-xl text-sm shrink-0">
+      <button type="button" id="closeRewardModalBtn" class="w-full bg-slate-800 hover:bg-slate-700 text-amber-300 font-black py-3 rounded-xl text-sm shrink-0 cursor-pointer">
         閉じる
       </button>
     </div>
   </div>
 
-  <!-- ==================== 3. 管理者画面 ==================== -->
+  <!-- ==================== 3. 管理者画面（Firebase認証済み管理者のみ） ==================== -->
   <div id="adminView" class="hidden max-w-5xl w-full mx-auto px-4 pt-6 pb-20 text-slate-800">
     <div class="bg-white rounded-3xl p-5 shadow-2xl border-2 border-amber-400 space-y-5">
 
@@ -399,49 +419,35 @@
       <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3.5">
         <div class="flex flex-wrap items-center gap-2">
           <span class="bg-amber-400 text-slate-950 text-xs sm:text-sm font-black px-3 py-1 rounded-full">
-            👑 チケット管理画面 Ver.3.1
+            👑 チケット管理画面 Ver.5.0 (サーバー照合版)
           </span>
-          <button type="button" onclick="switchMode('user')" class="bg-slate-200 hover:bg-slate-300 text-xs sm:text-sm font-bold px-3 py-1.5 rounded-xl">
+          <button type="button" id="adminBackToUserBtn" class="bg-slate-200 hover:bg-slate-300 text-xs sm:text-sm font-bold px-3 py-1.5 rounded-xl cursor-pointer">
             ← 購入ページへ戻る
           </button>
-          <button type="button" onclick="openRewardModal('img30')" class="bg-pink-600 hover:bg-pink-500 text-white text-xs sm:text-sm font-black px-3 py-1.5 rounded-xl shadow">
-            🎁 30%特典(2枚)をプレビュー確認
+          <button type="button" id="adminPreviewRewardBtn" class="bg-pink-600 hover:bg-pink-500 text-white text-xs sm:text-sm font-black px-3 py-1.5 rounded-xl shadow cursor-pointer">
+            🎁 30%特典(2枚)プレビュー
           </button>
           <span id="adminStatusToast" class="text-xs sm:text-sm font-black text-emerald-700 bg-emerald-50 px-3 py-1 rounded-lg hidden"></span>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="resetAllManualSold()" class="bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-black px-3.5 py-2 rounded-xl shadow">
-            🔄 手売り枚数を一括「0」にリセット
+          <button type="button" id="adminReloadOrdersBtn" class="bg-slate-100 hover:bg-slate-200 border text-xs sm:text-sm font-bold px-3 py-2 rounded-xl cursor-pointer">
+            🔄 一覧更新
           </button>
-          <button type="button" onclick="clearAllWebOrders()" class="bg-rose-100 hover:bg-rose-200 text-rose-700 border border-rose-300 text-xs sm:text-sm font-black px-3 py-2 rounded-xl">
-            🗑️ Webテスト申込を全消去
+          <button type="button" id="adminSyncLegacyBtn" class="bg-indigo-700 hover:bg-indigo-600 text-white text-xs sm:text-sm font-black px-3.5 py-2 rounded-xl shadow cursor-pointer">
+            🔄 既存注文・集計を同期
           </button>
-          <button type="button" onclick="exportCsv()" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs sm:text-sm font-black px-3 py-2 rounded-xl">
+          <button type="button" id="adminExportCsvBtn" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs sm:text-sm font-black px-3 py-2 rounded-xl cursor-pointer">
             📥 CSV出力
+          </button>
+          <button type="button" id="adminLogoutBtn" class="bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-black px-3 py-2 rounded-xl cursor-pointer">
+            🚪 ログアウト
           </button>
         </div>
       </div>
 
-      <!-- 🔑 最上部に配置：スタッフ管理画面 ログインパスワード変更パネル -->
-      <div class="bg-emerald-50 rounded-2xl p-4 border-2 border-emerald-400 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm shadow-sm">
-        <div class="space-y-1">
-          <div class="font-black text-base text-emerald-950 flex items-center gap-1.5">
-            <span>🔑</span>
-            <span>スタッフ管理画面 ログインパスワードの変更</span>
-          </div>
-          <p class="text-xs text-emerald-800 font-bold">
-            現在のパスワード：<strong id="currentPassDisplay" class="font-mono text-sm bg-white px-2.5 py-0.5 rounded border border-emerald-400 text-rose-600">12345</strong>
-            （右の欄に新しいパスワードを入力して「変更を保存」を押してください）
-          </p>
-        </div>
-        <div class="flex items-center gap-2 w-full sm:w-auto">
-          <input type="text" id="admNewPassInput" placeholder="新しいパスワードを入力"
-            onfocus="isEditingPass=true" onblur="isEditingPass=false"
-            class="flex-1 sm:w-48 bg-white border-2 border-emerald-600 rounded-xl px-3.5 py-2 font-mono font-black text-sm text-slate-900 focus:outline-none" />
-          <button type="button" onclick="saveNewAdminPass()" class="bg-emerald-700 hover:bg-emerald-600 text-white font-black px-4 py-2.5 rounded-xl shadow shrink-0 cursor-pointer">
-            🔑 変更を保存
-          </button>
-        </div>
+      <div class="text-xs text-slate-600 font-bold bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200 flex flex-wrap justify-between gap-2">
+        <span>ログイン中の管理者：<strong id="adminEmailLabel" class="text-slate-900">---</strong></span>
+        <span class="text-emerald-700">🔒 Firebase Auth + Cloud Functions + Stripe Webhook照合保護中</span>
       </div>
 
       <!-- 🖐️ 手売り枚数クイック調整パネル -->
@@ -449,11 +455,16 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-sm sm:text-base font-black text-slate-900">🖐️ 紙チケット「手売り販売枚数」調整パネル（目標300枚・100%オーバー対応）</h3>
-            <p class="text-xs text-slate-600">「0に戻す」を押すと即座に0枚にクリアされます。</p>
+            <p class="text-xs text-slate-600">保存すると即座に公開応援メーターへ反映されます。</p>
           </div>
-          <span id="adminTotalQuickBadge" class="bg-slate-900 text-amber-300 text-xs sm:text-sm font-black px-3 py-1.5 rounded-xl">
-            確定販売: 0 / 300枚 (0%)
-          </span>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="adminTotalQuickBadge" class="bg-slate-900 text-amber-300 text-xs sm:text-sm font-black px-3 py-1.5 rounded-xl">
+              確定販売: 0 / 300枚 (0%)
+            </span>
+            <button type="button" id="resetAllManualBtn" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-black px-3 py-1.5 rounded-xl shadow cursor-pointer">
+              🔄 手売りを一括0リセット
+            </button>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
@@ -464,15 +475,13 @@
               <span id="admDayBreakdown" class="text-slate-500 font-bold text-xs">Web確定:0 + 手売り:0 = 計0枚</span>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" onclick="resetSingleManualSold('day')" class="bg-rose-600 text-white font-black px-2.5 py-1.5 rounded-lg">0に戻す</button>
-              <button type="button" onclick="adjustManualSold('day', -5)" class="bg-slate-200 font-black px-2.5 py-1.5 rounded-lg">-5</button>
-              <button type="button" onclick="adjustManualSold('day', -1)" class="bg-slate-200 font-black px-2.5 py-1.5 rounded-lg">-1</button>
-              <input type="number" id="admManualDay" min="0" max="264" value="0"
-                onfocus="isEditingManual=true" onblur="isEditingManual=false"
-                class="w-16 border border-sky-400 rounded-lg px-2 py-1 font-black text-sm text-center" />
-              <button type="button" onclick="adjustManualSold('day', 1)" class="bg-sky-600 text-white font-black px-2.5 py-1.5 rounded-lg">+1</button>
-              <button type="button" onclick="adjustManualSold('day', 5)" class="bg-sky-800 text-white font-black px-2.5 py-1.5 rounded-lg">+5</button>
-              <button type="button" onclick="saveManualSoldOnly()" class="ml-auto bg-slate-900 text-amber-300 font-black px-2.5 py-1.5 rounded-lg">保存</button>
+              <button type="button" data-manual-reset="day" class="bg-rose-600 text-white font-black px-2.5 py-1.5 rounded-lg cursor-pointer">0に戻す</button>
+              <button type="button" data-manual-session="day" data-manual-delta="-5" class="bg-slate-200 font-black px-2.5 py-1.5 rounded-lg cursor-pointer">-5</button>
+              <button type="button" data-manual-session="day" data-manual-delta="-1" class="bg-slate-200 font-black px-2.5 py-1.5 rounded-lg cursor-pointer">-1</button>
+              <input type="number" id="admManualDay" min="0" max="264" value="0" class="w-16 border border-sky-400 rounded-lg px-2 py-1 font-black text-sm text-center" />
+              <button type="button" data-manual-session="day" data-manual-delta="1" class="bg-sky-600 text-white font-black px-2.5 py-1.5 rounded-lg cursor-pointer">+1</button>
+              <button type="button" data-manual-session="day" data-manual-delta="5" class="bg-sky-800 text-white font-black px-2.5 py-1.5 rounded-lg cursor-pointer">+5</button>
+              <button type="button" id="saveManualDayBtn" class="ml-auto bg-slate-900 text-amber-300 font-black px-2.5 py-1.5 rounded-lg cursor-pointer">保存</button>
             </div>
           </div>
 
@@ -483,15 +492,13 @@
               <span id="admNightBreakdown" class="text-slate-500 font-bold text-xs">Web確定:0 + 手売り:0 = 計0枚</span>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" onclick="resetSingleManualSold('night')" class="bg-rose-600 text-white font-black px-2.5 py-1.5 rounded-lg">0に戻す</button>
-              <button type="button" onclick="adjustManualSold('night', -5)" class="bg-slate-200 font-black px-2.5 py-1.5 rounded-lg">-5</button>
-              <button type="button" onclick="adjustManualSold('night', -1)" class="bg-slate-200 font-black px-2.5 py-1.5 rounded-lg">-1</button>
-              <input type="number" id="admManualNight" min="0" max="264" value="0"
-                onfocus="isEditingManual=true" onblur="isEditingManual=false"
-                class="w-16 border border-purple-400 rounded-lg px-2 py-1 font-black text-sm text-center" />
-              <button type="button" onclick="adjustManualSold('night', 1)" class="bg-purple-600 text-white font-black px-2.5 py-1.5 rounded-lg">+1</button>
-              <button type="button" onclick="adjustManualSold('night', 5)" class="bg-purple-800 text-white font-black px-2.5 py-1.5 rounded-lg">+5</button>
-              <button type="button" onclick="saveManualSoldOnly()" class="ml-auto bg-slate-900 text-amber-300 font-black px-2.5 py-1.5 rounded-lg">保存</button>
+              <button type="button" data-manual-reset="night" class="bg-rose-600 text-white font-black px-2.5 py-1.5 rounded-lg cursor-pointer">0に戻す</button>
+              <button type="button" data-manual-session="night" data-manual-delta="-5" class="bg-slate-200 font-black px-2.5 py-1.5 rounded-lg cursor-pointer">-5</button>
+              <button type="button" data-manual-session="night" data-manual-delta="-1" class="bg-slate-200 font-black px-2.5 py-1.5 rounded-lg cursor-pointer">-1</button>
+              <input type="number" id="admManualNight" min="0" max="264" value="0" class="w-16 border border-purple-400 rounded-lg px-2 py-1 font-black text-sm text-center" />
+              <button type="button" data-manual-session="night" data-manual-delta="1" class="bg-purple-600 text-white font-black px-2.5 py-1.5 rounded-lg cursor-pointer">+1</button>
+              <button type="button" data-manual-session="night" data-manual-delta="5" class="bg-purple-800 text-white font-black px-2.5 py-1.5 rounded-lg cursor-pointer">+5</button>
+              <button type="button" id="saveManualNightBtn" class="ml-auto bg-slate-900 text-amber-300 font-black px-2.5 py-1.5 rounded-lg cursor-pointer">保存</button>
             </div>
           </div>
         </div>
@@ -501,16 +508,17 @@
       <div class="bg-indigo-50 rounded-2xl p-3.5 border border-indigo-200 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
         <div>
           <span class="font-black text-indigo-950">🛡️ メーター反映ルール：</span>
-          <span class="text-indigo-800">現在は「入金確認済にチェックを入れた申込のみ」が販売枚数に加算されます。</span>
+          <span class="text-indigo-800">現在は「入金確認済の申込のみ」が販売枚数に加算されます。</span>
         </div>
-        <button type="button" id="toggleCountRuleBtn" onclick="toggleCountOnlyPaid()" class="font-black px-3 py-1.5 rounded-lg shadow shrink-0">
+        <button type="button" id="toggleCountRuleBtn" class="font-black px-3 py-1.5 rounded-lg shadow shrink-0 cursor-pointer">
           設定読込中...
         </button>
       </div>
 
+      <!-- ⚙️ 基本設定・特典URL・管理者パスワード変更 -->
       <details class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 text-xs sm:text-sm">
         <summary class="font-black text-slate-900 cursor-pointer">
-          ⚙️ 目標枚数(300枚)・価格(3,500円)・Stripe決済URL(2種)・振込口座・特典URL設定を開く
+          ⚙️ 目標枚数・価格・振込口座・特典URL・管理者パスワード変更を開く
         </summary>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3 pt-3 border-t">
           <div class="space-y-2">
@@ -520,35 +528,38 @@
               <div><label class="block text-slate-500 font-bold mb-0.5">1枚価格(円)</label><input type="number" id="admTicketPrice" value="3500" class="w-full border rounded-lg p-1.5 font-black" /></div>
               <div><label class="block text-slate-500 font-bold mb-0.5">紙郵送料(円)</label><input type="number" id="admShippingFee" value="120" class="w-full border rounded-lg p-1.5 font-black" /></div>
             </div>
-            <div class="font-black text-slate-800 pt-1">💳 Stripe決済リンク（2種類） ＆ 振込先口座</div>
+            <div class="font-black text-slate-800 pt-1">🏦 銀行振込先口座案内</div>
             <div>
-              <label class="block text-slate-500 font-bold mb-0.5">📱 電子チケット用 Stripe URL</label>
-              <input type="text" id="admStripeElectronicUrl" class="w-full border rounded-lg p-1.5" />
-            </div>
-            <div>
-              <label class="block text-slate-500 font-bold mb-0.5">✉️ 紙チケット（送料込み）用 Stripe URL</label>
-              <input type="text" id="admStripePaperUrl" class="w-full border rounded-lg p-1.5" />
-            </div>
-            <div>
-              <label class="block text-slate-500 font-bold mb-0.5">🏦 銀行振込先口座案内</label>
-              <textarea id="admBankInfo" rows="4" class="w-full border rounded-lg p-1.5"></textarea>
+              <textarea id="admBankInfo" rows="5" class="w-full border rounded-lg p-1.5"></textarea>
             </div>
           </div>
-          <div class="space-y-2">
-            <div class="font-black text-slate-800">🎁 特典URL設定（30%=90枚[2枚組] / 50%=150枚 / 80%=240枚）</div>
-            <div><label class="block text-slate-500 font-bold mb-0.5">【30%・90枚】限定画像①（1枚目）ファイル名/URL</label><input type="text" id="admReward30_1" class="w-full border rounded-lg p-1.5" /></div>
-            <div><label class="block text-slate-500 font-bold mb-0.5">【30%・90枚】限定画像①（2枚目）ファイル名/URL</label><input type="text" id="admReward30_2" class="w-full border rounded-lg p-1.5" /></div>
-            <div><label class="block text-slate-500 font-bold mb-0.5">【50%・150枚】限定画像② URL</label><input type="text" id="admReward50" placeholder="https://..." class="w-full border rounded-lg p-1.5" /></div>
-            <div><label class="block text-slate-500 font-bold mb-0.5">【80%・240枚】限定動画 URL</label><input type="text" id="admReward80" placeholder="https://..." class="w-full border rounded-lg p-1.5" /></div>
-            <div class="pt-2"><button type="button" onclick="saveAdminConfig()" class="w-full bg-slate-900 text-amber-300 font-black py-2.5 rounded-xl shadow">💾 設定を保存する</button></div>
+          <div class="space-y-3">
+            <div class="space-y-2">
+              <div class="font-black text-slate-800">🎁 特典URL設定（30%=90枚[2枚組] / 50%=150枚 / 80%=240枚）</div>
+              <div><label class="block text-slate-500 font-bold mb-0.5">【30%・90枚】限定画像①（1枚目）ファイル名/URL</label><input type="text" id="admReward30_1" class="w-full border rounded-lg p-1.5" /></div>
+              <div><label class="block text-slate-500 font-bold mb-0.5">【30%・90枚】限定画像①（2枚目）ファイル名/URL</label><input type="text" id="admReward30_2" class="w-full border rounded-lg p-1.5" /></div>
+              <div><label class="block text-slate-500 font-bold mb-0.5">【50%・150枚】限定画像② URL</label><input type="text" id="admReward50" placeholder="https://..." class="w-full border rounded-lg p-1.5" /></div>
+              <div><label class="block text-slate-500 font-bold mb-0.5">【80%・240枚】限定動画 URL</label><input type="text" id="admReward80" placeholder="https://..." class="w-full border rounded-lg p-1.5" /></div>
+              <div class="pt-1"><button type="button" id="saveAdminConfigBtn" class="w-full bg-slate-900 text-amber-300 font-black py-2.5 rounded-xl shadow cursor-pointer">💾 公開設定を保存する</button></div>
+            </div>
+
+            <!-- 🔑 Firebase Auth管理者パスワード変更 -->
+            <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-300 space-y-2">
+              <div class="font-black text-emerald-900">🔑 管理者ログインパスワード変更（Firebase Auth）</div>
+              <input type="password" id="admCurrentAuthPass" placeholder="現在のパスワード" class="w-full border rounded-lg p-1.5 bg-white" />
+              <input type="password" id="admNewAuthPass" placeholder="新しいパスワード（8文字以上推奨）" class="w-full border rounded-lg p-1.5 bg-white" />
+              <button type="button" id="changeAdminPassBtn" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-black py-2 rounded-lg cursor-pointer">
+                パスワードを変更する
+              </button>
+            </div>
           </div>
         </div>
       </details>
 
-      <!-- 📋 Web申込者一覧リスト -->
+      <!-- 📋 Web申込者一覧リスト（DOM生成＋イベント委譲・インラインハンドラ一切なし） -->
       <div class="space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-sm sm:text-base font-black text-slate-900">📋 Webチケットお申し込み一覧</h3>
+          <h3 class="text-sm sm:text-base font-black text-slate-900">📋 Webチケットお申し込み一覧（認証済み管理者限定）</h3>
           <div id="adminStatsSummary" class="text-xs sm:text-sm font-bold text-slate-600"></div>
         </div>
         <div id="adminOrdersList" class="space-y-2"></div>
@@ -559,51 +570,59 @@
 
   <footer class="border-t border-slate-800/80 py-5 px-4 text-xs sm:text-sm text-slate-400">
     <div class="max-w-2xl mx-auto flex justify-between items-center">
-      <span>恋するオルゴール 卒業コンサート実行委員会 (Ver.3.1)</span>
-      <button type="button" onclick="openLoginModal()" class="underline hover:text-amber-300 font-bold cursor-pointer">🔒 スタッフ管理・パスワード変更</button>
+      <span>恋するオルゴール 卒業コンサート実行委員会 (Ver.5.0)</span>
+      <button type="button" id="openLoginModalBtn" class="underline hover:text-amber-300 font-bold cursor-pointer">🔒 スタッフ管理画面</button>
     </div>
   </footer>
 
-  <!-- ==================== 4. スタッフログイン ＆ パスワード変更モーダル ==================== -->
+  <!-- ==================== 4. スタッフログインモーダル（Firebase Auth） ==================== -->
   <div id="loginModal" class="fixed inset-0 z-50 hidden bg-black/75 flex items-center justify-center p-4 text-slate-800">
-    <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-4 shadow-2xl border-4 border-amber-400">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3.5 shadow-2xl border-4 border-amber-400">
+      <h3 class="text-base font-black text-slate-900">🔒 スタッフ管理者ログイン</h3>
+      <p class="text-xs text-slate-600">Firebase Authenticationに登録済みの管理者アカウントでログインしてください。</p>
       <div class="space-y-2">
-        <h3 class="text-base font-black text-slate-900">🔒 スタッフ管理画面ログイン</h3>
-        <input type="password" id="adminPassInput" placeholder="現在のパスワードを入力" onkeydown="if(event.key==='Enter') checkAdminLogin()" class="w-full border-2 border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold" />
-        <p id="loginErr" class="hidden text-xs text-rose-600 font-bold">パスワードが違います。</p>
-        <div class="flex gap-2 pt-1">
-          <button type="button" onclick="closeLoginModal()" class="w-1/2 bg-slate-200 text-xs sm:text-sm font-bold py-2.5 rounded-xl cursor-pointer">キャンセル</button>
-          <button type="button" onclick="checkAdminLogin()" class="w-1/2 bg-slate-900 text-amber-300 text-xs sm:text-sm font-black py-2.5 rounded-xl cursor-pointer">ログイン</button>
-        </div>
+        <input type="email" id="adminEmailInput" placeholder="管理者メールアドレス" autocomplete="username"
+          class="w-full border-2 border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold" />
+        <input type="password" id="adminPassInput" placeholder="パスワード" autocomplete="current-password"
+          class="w-full border-2 border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold" />
       </div>
-
-      <!-- ★ ログイン画面内でも直接パスワードを変更できるエリア -->
-      <details class="border-t border-slate-200 pt-3 text-xs">
-        <summary class="font-black text-emerald-700 cursor-pointer hover:underline">
-          🔑 パスワードを変更する場合はこちらをタップ
-        </summary>
-        <div class="mt-2.5 space-y-2 bg-emerald-50 p-3 rounded-2xl border border-emerald-300">
-          <div>
-            <label class="block font-bold text-slate-700 mb-0.5">現在のパスワード（初期値：12345）</label>
-            <input type="password" id="modalCurrentPass" placeholder="現在のパスワード" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold bg-white" />
-          </div>
-          <div>
-            <label class="block font-bold text-slate-700 mb-0.5">新しいパスワード</label>
-            <input type="text" id="modalNewPass" placeholder="新しいパスワードを入力" class="w-full border border-emerald-500 rounded-lg px-2.5 py-1.5 font-mono font-black bg-white" />
-          </div>
-          <p id="modalPassMsg" class="hidden font-bold"></p>
-          <button type="button" onclick="changePassFromModal()" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-black py-2 rounded-xl shadow cursor-pointer">
-            🔑 新しいパスワードに変更してログイン
-          </button>
-        </div>
-      </details>
+      <p id="loginErr" class="hidden text-xs text-rose-600 font-bold"></p>
+      <div class="flex gap-2 pt-1">
+        <button type="button" id="closeLoginModalBtn" class="w-1/2 bg-slate-200 text-xs sm:text-sm font-bold py-2.5 rounded-xl cursor-pointer">キャンセル</button>
+        <button type="button" id="adminLoginSubmitBtn" class="w-1/2 bg-slate-900 text-amber-300 text-xs sm:text-sm font-black py-2.5 rounded-xl cursor-pointer">ログイン</button>
+      </div>
     </div>
   </div>
 
-  <script>
-    const CLOUD_DB_URL = "https://t-rextaikenkai-default-rtdb.firebaseio.com/";
-    const DB_NODE = "/koioru_ticket_2027";
-    const DEFAULT_PASS = "12345";
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged,
+      updatePassword,
+      EmailAuthProvider,
+      reauthenticateWithCredential
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+
+    // =========================================================================
+    // 環境設定（ステージング・本番反映前にご自身のFirebaseプロジェクト値を設定）
+    // ※シークレットキーやパスワードはここには一切置きません。
+    // =========================================================================
+    const APP_CONFIG = {
+      firebase: {
+        "apiKey": "AIzaSyCLmUmm-6vJR4zX7hnZvtqOpLEU_nSdrgs",
+        "authDomain": "t-rextaikenkai.firebaseapp.com",
+        "databaseURL": "https://t-rextaikenkai-default-rtdb.firebaseio.com",
+        "projectId": "t-rextaikenkai",
+        "appId": "1:826969780649:web:06b91b1c0cbd6ff1ff94b8"
+      },
+      apiBaseUrl: "https://asia-northeast1-t-rextaikenkai.cloudfunctions.net/koioruSales",
+      // 公開メーター購読用ノード（Cloud Functions側の DB_NODE と一致させる）
+      dbNode: "/koioru_ticket_2027"
+    };
 
     const IMG_DAY_PRIMARY = "恋するオルゴール (170 x 54 mm)(昼）.jpg";
     const IMG_DAY_FALLBACK = "ticket_day.jpg";
@@ -615,41 +634,41 @@
     const DEFAULT_REWARD30_IMG2 = "風船と踊る恋するオルゴール.png";
     const FALLBACK_REWARD30_IMG2 = "reward30_2.png";
 
-    const DEFAULT_STRIPE_ELECTRONIC = "https://buy.stripe.com/fZu3cu0QsgGx3vAcVR6sw01";
-    const DEFAULT_STRIPE_PAPER = "https://buy.stripe.com/cNiaEWfLm1LD8PU4pl6sw02";
     const DEFAULT_BANK_INFO =
       "ドコモSMTBネット銀行（金融機関コード0038）\n" +
       "法人第一支店（支店コード106）\n" +
-      "普通 2686319\n" +
+      "普通　2686319\n" +
       "カ）カルテツロ\n" +
       "※株式会社Cartelloは恋するオルゴールマネジメント会社になります。\n" +
       "※振込名義は申込者名を記載ください。";
 
-    const KEY_MY_ORDERS = "koioru_my_order_ids_v12";
+    const SESSION_STORAGE_KEY = "koioru_verified_session_token_v5";
 
-    let orders = [];
-    let myOrderIds = [];
-    let isMutating = false;
+    let auth = null;
+    let db = null;
+    let isConfigured = false;
+    let acceptingOrders = false;
+    let submitAttempt;
+    let currentAdminUser = null;
+
+    let adminOrders = [];
+    let verifiedOrders = [];
+    let verifiedSessionToken = "";
+
     let isEditingManual = false;
-    let isEditingPass = false;
-
     let selectedSession = "day";
     let selectedFormat = "electronic";
     let selectedPay = "stripe";
 
-    let config = {
-      adminPass: DEFAULT_PASS,
+    let publicConfig = {
       goalTotal: 300,
       dayCap: 264,
       nightCap: 264,
       ticketPrice: 3500,
       shippingFee: 120,
-      manualSold: 0,
       manualDaySold: 0,
       manualNightSold: 0,
       countOnlyPaid: true,
-      stripeElectronicUrl: DEFAULT_STRIPE_ELECTRONIC,
-      stripePaperUrl: DEFAULT_STRIPE_PAPER,
       bankInfo: DEFAULT_BANK_INFO,
       reward30Url1: DEFAULT_REWARD30_IMG1,
       reward30Url2: DEFAULT_REWARD30_IMG2,
@@ -657,16 +676,73 @@
       reward80Url: ""
     };
 
-    function getCleanDbUrl() {
-      return CLOUD_DB_URL.trim().replace(/\/$/, "");
+    let publicStats = {
+      webConfirmedDay: 0,
+      webConfirmedNight: 0,
+      webPendingDay: 0,
+      webPendingNight: 0
+    };
+
+    // ==================== 安全なDOMユーティリティ ====================
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined && text !== null) node.textContent = String(text);
+      return node;
+    }
+
+    function clearEl(node) {
+      while (node.firstChild) node.removeChild(node.firstChild);
+    }
+
+    function isSafeUrl(url) {
+      if (!url || typeof url !== "string") return false;
+      const trimmed = url.trim();
+      if (/^https?:\/\//i.test(trimmed)) return true;
+      // 同一リポジトリ内の相対画像ファイル名のみ許可（javascript: や // を拒否）
+      if (!trimmed.includes(":") && !trimmed.startsWith("//") && !trimmed.includes("..")) {
+        return true;
+      }
+      return false;
     }
 
     function showAdminToast(msg) {
-      const el = document.getElementById("adminStatusToast");
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.remove("hidden");
-      setTimeout(() => el.classList.add("hidden"), 3500);
+      const toast = document.getElementById("adminStatusToast");
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove("hidden");
+      setTimeout(() => toast.classList.add("hidden"), 4000);
+    }
+
+    function checkConfigReady() {
+      const fb = APP_CONFIG.firebase;
+      const ready =
+        fb.apiKey && !fb.apiKey.startsWith("YOUR_") &&
+        fb.projectId && !fb.projectId.startsWith("YOUR_") &&
+        APP_CONFIG.apiBaseUrl && !APP_CONFIG.apiBaseUrl.includes("YOUR_PROJECT_ID");
+      if (!ready) {
+        document.getElementById("configWarningBanner").classList.remove("hidden");
+      }
+      return ready;
+    }
+
+    async function apiFetch(path, options = {}) {
+      const headers = Object.assign({ "Content-Type": "application/json" }, options.headers || {});
+      if (options.requireAdmin) {
+        if (!auth || !auth.currentUser) throw new Error("管理者ログインが必要です。");
+        const idToken = await auth.currentUser.getIdToken();
+        headers.Authorization = "Bearer " + idToken;
+      }
+      const res = await fetch(APP_CONFIG.apiBaseUrl.replace(/\/$/, "") + path, {
+        method: options.method || "GET",
+        headers,
+        body: options.body !== undefined ? JSON.stringify(options.body) : undefined
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || ("通信エラー (" + res.status + ")"));
+      }
+      return data;
     }
 
     function syncNamesIfEmpty() {
@@ -677,129 +753,231 @@
       if (payerEl && !payerEl.dataset.touched) payerEl.value = mainName;
     }
 
-    async function initApp() {
-      try {
-        myOrderIds = JSON.parse(localStorage.getItem(KEY_MY_ORDERS) || "[]");
-        if (!Array.isArray(myOrderIds)) myOrderIds = [];
-      } catch (e) {
-        myOrderIds = [];
+    function bindStaticEventListeners() {
+      // 特典一覧ボタン（イベント委譲）
+      document.getElementById("rewardsGrid").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-reward-type]");
+        if (btn) openRewardModal(btn.dataset.rewardType);
+      });
+
+      // 購入者側カード内ボタン（イベント委譲）
+      document.getElementById("paymentInstructionBox").addEventListener("click", (e) => {
+        const copyBtn = e.target.closest("button[data-action='copy-account']");
+        if (copyBtn) copyAccountNumber();
+        const resumeBtn = e.target.closest("button[data-action='resume-checkout']");
+        if (resumeBtn && resumeBtn.dataset.orderId) resumeStripeCheckout(resumeBtn.dataset.orderId);
+      });
+      document.getElementById("issuedTicketsContainer").addEventListener("click", (e) => {
+        const resumeBtn = e.target.closest("button[data-action='resume-checkout']");
+        if (resumeBtn && resumeBtn.dataset.orderId) resumeStripeCheckout(resumeBtn.dataset.orderId);
+      });
+
+      // 管理者ログインモーダル
+      document.getElementById("openLoginModalBtn").addEventListener("click", openLoginModal);
+      document.getElementById("closeLoginModalBtn").addEventListener("click", closeLoginModal);
+      document.getElementById("adminLoginSubmitBtn").addEventListener("click", adminLogin);
+      document.getElementById("adminPassInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") adminLogin();
+      });
+
+      // 管理画面トップ操作
+      document.getElementById("adminBackToUserBtn").addEventListener("click", () => switchMode("user"));
+      document.getElementById("adminPreviewRewardBtn").addEventListener("click", () => openRewardModal("img30"));
+      document.getElementById("adminReloadOrdersBtn").addEventListener("click", loadAdminOrders);
+      document.getElementById("adminSyncLegacyBtn").addEventListener("click", syncLegacyData);
+      document.getElementById("adminExportCsvBtn").addEventListener("click", exportCsv);
+      document.getElementById("adminLogoutBtn").addEventListener("click", adminLogout);
+
+      // 手売り調整ボタン（イベント委譲）
+      document.getElementById("resetAllManualBtn").addEventListener("click", resetAllManualSold);
+      document.getElementById("saveManualDayBtn").addEventListener("click", saveManualSoldOnly);
+      document.getElementById("saveManualNightBtn").addEventListener("click", saveManualSoldOnly);
+      document.getElementById("admManualDay").addEventListener("focus", () => { isEditingManual = true; });
+      document.getElementById("admManualDay").addEventListener("blur", () => { isEditingManual = false; });
+      document.getElementById("admManualNight").addEventListener("focus", () => { isEditingManual = true; });
+      document.getElementById("admManualNight").addEventListener("blur", () => { isEditingManual = false; });
+
+      document.getElementById("adminView").addEventListener("click", (e) => {
+        const resetBtn = e.target.closest("button[data-manual-reset]");
+        if (resetBtn) {
+          resetSingleManualSold(resetBtn.dataset.manualReset);
+          return;
+        }
+        const adjBtn = e.target.closest("button[data-manual-session][data-manual-delta]");
+        if (adjBtn) {
+          adjustManualSold(adjBtn.dataset.manualSession, parseInt(adjBtn.dataset.manualDelta, 10));
+        }
+      });
+
+      document.getElementById("toggleCountRuleBtn").addEventListener("click", toggleCountOnlyPaid);
+      document.getElementById("saveAdminConfigBtn").addEventListener("click", saveAdminConfig);
+      document.getElementById("changeAdminPassBtn").addEventListener("click", changeAdminPassword);
+
+      // ★ 指摘3対応：管理画面注文リストのイベント委譲（インラインonclick/onchange一切なし）
+      const adminListEl = document.getElementById("adminOrdersList");
+      adminListEl.addEventListener("change", (e) => {
+        const input = e.target.closest("input[data-action][data-order-id]");
+        if (!input) return;
+        const orderId = input.dataset.orderId;
+        const action = input.dataset.action;
+        if (action === "toggle-paid") {
+          updateOrderAdmin(orderId, { paid: input.checked }, input);
+        } else if (action === "toggle-shipped") {
+          updateOrderAdmin(orderId, { shipped: input.checked }, input);
+        }
+      });
+      adminListEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-action][data-order-id]");
+        if (!btn) return;
+        const orderId = btn.dataset.orderId;
+        const action = btn.dataset.action;
+        if (action === "cancel-order") {
+          cancelOrderAdmin(orderId);
+        } else if (action === "delete-order") {
+          deleteOrderAdmin(orderId);
+        } else if (action === "send-link") {
+          resendStatusLinkAdmin(orderId);
+        }
+      });
+    }
+
+    async function handleUrlReturnParams() {
+      const params = new URLSearchParams(window.location.search);
+      const verifyToken = params.get("verify_token");
+      const checkout = params.get("checkout");
+      const sessionId = params.get("session_id");
+
+      if (!verifyToken && !checkout) return;
+
+      // URLバーから機密トークン／決済パラメータを即座に除去
+      const cleanUrl = window.location.origin + window.location.pathname;
+      window.history.replaceState({}, document.title, cleanUrl);
+
+      const msgEl = document.getElementById("statusLinkMsg");
+
+      if (verifyToken) {
+        msgEl.classList.remove("hidden");
+        msgEl.className = "text-xs font-bold text-amber-200";
+        msgEl.textContent = "⏳ 本人確認リンクを検証しています...";
+        try {
+          const data = await apiFetch("/status/verify-link", {
+            method: "POST",
+            body: { token: verifyToken }
+          });
+          verifiedSessionToken = data.sessionToken || "";
+          if (verifiedSessionToken) {
+            sessionStorage.setItem(SESSION_STORAGE_KEY, verifiedSessionToken);
+          }
+          verifiedOrders = Array.isArray(data.orders) ? data.orders : [];
+          renderMyTickets();
+          msgEl.className = "text-xs font-bold text-emerald-300";
+          msgEl.textContent = "✅ 本人確認が完了しました。ご自身の注文・発送状況を表示しています。";
+          document.getElementById("myTicketSection").scrollIntoView({ behavior: "smooth" });
+        } catch (err) {
+          msgEl.className = "text-xs font-bold text-rose-300";
+          msgEl.textContent = "❌ " + err.message;
+        }
+      } else if (checkout === "success" && sessionId) {
+        try {
+          const data = await apiFetch("/status/checkout-return", {
+            method: "POST",
+            body: { sessionId }
+          });
+          verifiedSessionToken = data.sessionToken || "";
+          if (verifiedSessionToken) {
+            sessionStorage.setItem(SESSION_STORAGE_KEY, verifiedSessionToken);
+          }
+          verifiedOrders = Array.isArray(data.orders) ? data.orders : [];
+          renderMyTickets();
+          document.getElementById("myTicketSection").scrollIntoView({ behavior: "smooth" });
+        } catch (err) {
+          console.warn(err);
+        }
       }
+    }
 
-      const recEl = document.getElementById("recipientName");
-      const payerEl = document.getElementById("bankPayerName");
-      if (recEl) recEl.addEventListener("input", () => { recEl.dataset.touched = "true"; });
-      if (payerEl) payerEl.addEventListener("input", () => { payerEl.dataset.touched = "true"; });
+    async function refreshPublic(){
+      try {
+        const data=await apiFetch("/public",{method:"GET"});
+        acceptingOrders=data.acceptingOrders===true && data.initialized===true;
+        publicConfig={...publicConfig,...data.config};
+        publicStats={...publicStats,...data.stats};
+      } catch { acceptingOrders=false; }
+      const btn=document.getElementById("submitOrderBtn");
+      btn.style.display=acceptingOrders ? "" : "none";
+      btn.hidden=!acceptingOrders;
+      document.getElementById("salesState").hidden=acceptingOrders;
+      renderAll();
+    }
 
+    async function initApp() {
+      bindStaticEventListeners();
       selectSessionType("day");
       selectTicketFormat("electronic");
       selectPaymentMethod("stripe");
 
-      await fetchCloudData(true);
-      renderAll();
-      setInterval(() => fetchCloudData(false), 2500);
-    }
+      verifiedSessionToken = sessionStorage.getItem(SESSION_STORAGE_KEY) || "";
+      isConfigured = checkConfigReady();
 
-    async function fetchCloudData(force = false) {
-      if (isMutating && !force) return;
-      try {
-        const res = await fetch(getCleanDbUrl() + DB_NODE + ".json?_t=" + Date.now(), { cache: "no-store" });
-        if (!res.ok) return;
-        const data = await res.json();
-        if (isMutating && !force) return;
-
-        if (data && data.orders && typeof data.orders === "object") {
-          orders = Object.values(data.orders).filter(o => o && !o.cancelled && o.orderNo);
-        } else {
-          orders = [];
-        }
-
-        if (data && data.config) {
-          config = Object.assign(config, data.config);
-          if (!data.config.adminPass || String(data.config.adminPass).trim() === "") {
-            config.adminPass = DEFAULT_PASS;
-          } else {
-            config.adminPass = String(data.config.adminPass).trim();
-          }
-          if (!data.config.goalTotal || data.config.goalTotal === 528) config.goalTotal = 300;
-          if (!data.config.dayCap || data.config.dayCap === 100) config.dayCap = 264;
-          if (!data.config.nightCap || data.config.nightCap === 100) config.nightCap = 264;
-          if (!data.config.ticketPrice || data.config.ticketPrice === 4000) config.ticketPrice = 3500;
-          if (data.config.shippingFee === undefined) config.shippingFee = 120;
-          if (data.config.countOnlyPaid === undefined) config.countOnlyPaid = true;
-          config.manualDaySold = Math.max(0, parseInt(data.config.manualDaySold, 10) || 0);
-          config.manualNightSold = Math.max(0, parseInt(data.config.manualNightSold, 10) || 0);
-
-          if (!data.config.stripeElectronicUrl) config.stripeElectronicUrl = DEFAULT_STRIPE_ELECTRONIC;
-          if (!data.config.stripePaperUrl) config.stripePaperUrl = DEFAULT_STRIPE_PAPER;
-          if (!data.config.bankInfo || data.config.bankInfo.includes("準備中")) {
-            config.bankInfo = DEFAULT_BANK_INFO;
-          }
-          if (!data.config.reward30Url1) config.reward30Url1 = DEFAULT_REWARD30_IMG1;
-          if (!data.config.reward30Url2) config.reward30Url2 = DEFAULT_REWARD30_IMG2;
-        }
-
+      if (!isConfigured) {
         renderAll();
-      } catch (e) {
-        console.warn("Fetch error:", e);
+        return;
       }
-    }
 
-    async function writeOrderToCloud(orderObj) {
-      isMutating = true;
-      renderAll();
-      try {
-        await fetch(getCleanDbUrl() + DB_NODE + "/orders/" + orderObj.id + ".json?_t=" + Date.now(), {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(orderObj)
-        });
-      } catch (e) {
-        console.warn("Write error:", e);
-      } finally {
-        isMutating = false;
-        await fetchCloudData(true);
-      }
-    }
+      const app = initializeApp(APP_CONFIG.firebase);
+      auth = getAuth(app);
+      await refreshPublic();
+      setInterval(()=>{if(document.visibilityState==="visible") refreshPublic();},45_000);
 
-    function selectSessionType(type) {
-      selectedSession = type;
-      ["day", "night", "both"].forEach(t => {
-        const btn = document.getElementById("btnSession_" + t);
-        if (!btn) return;
-        if (t === type) {
-          btn.className = "h-20 px-2 rounded-xl border-2 border-amber-400 bg-amber-400/20 flex flex-col items-center justify-center transition shadow-md cursor-pointer";
-        } else {
-          btn.className = "h-20 px-2 rounded-xl border border-slate-700 bg-slate-900/60 hover:border-slate-500 flex flex-col items-center justify-center transition opacity-75 cursor-pointer";
+      onAuthStateChanged(auth, async (user) => {
+        if (!user) {
+          currentAdminUser = null;
+          adminOrders = [];
+          document.getElementById("adminView").classList.add("hidden");
+          document.getElementById("userView").classList.remove("hidden");
+          return;
         }
+        currentAdminUser = user;
+        document.getElementById("adminEmailLabel").textContent = user.email || user.uid;
       });
 
-      const dayRow = document.getElementById("dayQtyRow");
-      const nightRow = document.getElementById("nightQtyRow");
-      if (type === "day") {
-        dayRow.classList.remove("hidden");
-        nightRow.classList.add("hidden");
-      } else if (type === "night") {
-        dayRow.classList.add("hidden");
-        nightRow.classList.remove("hidden");
-      } else {
-        dayRow.classList.remove("hidden");
-        nightRow.classList.remove("hidden");
+      await handleUrlReturnParams();
+      if (verifiedSessionToken && verifiedOrders.length === 0) {
+        await fetchMyOrderStatus(false);
       }
+
+      // 確認済みセッション中のみ15秒おきに発送状況を自動更新
+      setInterval(() => {
+        if (verifiedSessionToken && document.visibilityState === "visible") {
+          fetchMyOrderStatus(false);
+        }
+      }, 15000);
+
+      renderAll();
+    }
+
+    // ==================== フォーム制御 ====================
+    function selectSessionType(type) {
+      selectedSession = type;
+      ["day", "night", "both"].forEach((t) => {
+        const btn = document.getElementById("btnSession_" + t);
+        btn.className = (t === type)
+          ? "h-20 px-2 rounded-xl border-2 border-amber-400 bg-amber-400/20 flex flex-col items-center justify-center transition shadow-md cursor-pointer"
+          : "h-20 px-2 rounded-xl border border-slate-700 bg-slate-900/60 hover:border-slate-500 flex flex-col items-center justify-center transition opacity-75 cursor-pointer";
+      });
+      document.getElementById("dayQtyRow").classList.toggle("hidden", type === "night");
+      document.getElementById("nightQtyRow").classList.toggle("hidden", type === "day");
       updateTotalAmount();
     }
 
     function selectTicketFormat(fmt) {
       selectedFormat = fmt;
-      ["electronic", "paper"].forEach(f => {
+      ["electronic", "paper"].forEach((f) => {
         const btn = document.getElementById("btnFormat_" + f);
-        if (!btn) return;
-        if (f === fmt) {
-          btn.className = "h-24 p-3.5 rounded-xl border-2 border-amber-400 bg-amber-400/20 text-left flex flex-col justify-between transition shadow-md cursor-pointer";
-        } else {
-          btn.className = "h-24 p-3.5 rounded-xl border border-slate-700 bg-slate-900/60 hover:border-slate-500 text-left flex flex-col justify-between transition opacity-75 cursor-pointer";
-        }
+        btn.className = (f === fmt)
+          ? "h-24 p-3.5 rounded-xl border-2 border-amber-400 bg-amber-400/20 text-left flex flex-col justify-between transition shadow-md cursor-pointer"
+          : "h-24 p-3.5 rounded-xl border border-slate-700 bg-slate-900/60 hover:border-slate-500 text-left flex flex-col justify-between transition opacity-75 cursor-pointer";
       });
-
       const addrBox = document.getElementById("shippingAddressBox");
       if (fmt === "paper") {
         addrBox.classList.remove("hidden");
@@ -812,27 +990,19 @@
 
     function selectPaymentMethod(pay) {
       selectedPay = pay;
-      ["stripe", "bank"].forEach(p => {
+      ["stripe", "bank"].forEach((p) => {
         const btn = document.getElementById("btnPay_" + p);
-        if (!btn) return;
-        if (p === pay) {
-          btn.className = "h-24 p-3.5 rounded-xl border-2 border-amber-400 bg-amber-400/20 text-left flex flex-col justify-between transition shadow-md cursor-pointer";
-        } else {
-          btn.className = "h-24 p-3.5 rounded-xl border border-slate-700 bg-slate-900/60 hover:border-slate-500 text-left flex flex-col justify-between transition opacity-75 cursor-pointer";
-        }
+        btn.className = (p === pay)
+          ? "h-24 p-3.5 rounded-xl border-2 border-amber-400 bg-amber-400/20 text-left flex flex-col justify-between transition shadow-md cursor-pointer"
+          : "h-24 p-3.5 rounded-xl border border-slate-700 bg-slate-900/60 hover:border-slate-500 text-left flex flex-col justify-between transition opacity-75 cursor-pointer";
       });
-
-      const warnBox = document.getElementById("stripeFormWarningBox");
+      document.getElementById("stripeFormInfoBox").classList.toggle("hidden", pay !== "stripe");
       const bankBox = document.getElementById("bankFormNameBox");
-      if (pay === "stripe") {
-        if (warnBox) warnBox.classList.remove("hidden");
-        if (bankBox) bankBox.classList.add("hidden");
+      if (pay === "bank") {
+        bankBox.classList.remove("hidden");
+        syncNamesIfEmpty();
       } else {
-        if (warnBox) warnBox.classList.add("hidden");
-        if (bankBox) {
-          bankBox.classList.remove("hidden");
-          syncNamesIfEmpty();
-        }
+        bankBox.classList.add("hidden");
       }
     }
 
@@ -847,96 +1017,77 @@
     }
 
     function updateTotalAmount() {
-      const price = parseInt(config.ticketPrice, 10) || 3500;
-      const shipFee = selectedFormat === "paper" ? (parseInt(config.shippingFee, 10) || 120) : 0;
+      const price = parseInt(publicConfig.ticketPrice, 10) || 3500;
+      const shipFee = selectedFormat === "paper" ? (parseInt(publicConfig.shippingFee, 10) || 120) : 0;
       document.getElementById("unitPriceLabel").textContent = price.toLocaleString();
 
       const { dayQty, nightQty, totalQty } = getSelectedQuantities();
-      const ticketSubTotal = totalQty * price;
-      const totalYen = ticketSubTotal + shipFee;
+      const totalYen = (totalQty * price) + shipFee;
 
       const parts = [];
       if (dayQty > 0) parts.push("昼公演 " + dayQty + "枚");
       if (nightQty > 0) parts.push("夜公演 " + nightQty + "枚");
-
       const shipText = selectedFormat === "paper"
         ? " ＋ 郵送料" + shipFee + "円"
         : "（電子チケット 送料無料）";
 
       document.getElementById("totalSummarySub").textContent = parts.join("・") + "（計" + totalQty + "枚）" + shipText;
       document.getElementById("totalPriceDisplay").textContent = totalYen.toLocaleString() + "円";
-
-      const reminderEl = document.getElementById("stripeFormQtyReminder");
-      if (reminderEl) {
-        reminderEl.innerHTML = '👉 現在 <span class="text-rose-700 underline text-lg sm:text-2xl">' + totalQty + '枚</span> 選択中：Stripe画面でも必ず数量を <span class="bg-rose-600 text-white px-2.5 py-0.5 rounded-lg font-black text-lg sm:text-2xl">' + totalQty + '</span> にしてご購入ください！';
-      }
     }
 
-    function getSalesStats() {
-      let webConfirmedDay = 0;
-      let webConfirmedNight = 0;
-      let webPendingDay = 0;
-      let webPendingNight = 0;
+    function getPublicSalesStats() {
+      const webConfirmedDay = Math.max(0, parseInt(publicStats.webConfirmedDay, 10) || 0);
+      const webConfirmedNight = Math.max(0, parseInt(publicStats.webConfirmedNight, 10) || 0);
+      const webPendingDay = Math.max(0, parseInt(publicStats.webPendingDay, 10) || 0);
+      const webPendingNight = Math.max(0, parseInt(publicStats.webPendingNight, 10) || 0);
 
-      orders.forEach(o => {
-        const d = parseInt(o.dayQty, 10) || 0;
-        const n = parseInt(o.nightQty, 10) || 0;
-        if (config.countOnlyPaid) {
-          if (o.paid) {
-            webConfirmedDay += d;
-            webConfirmedNight += n;
-          } else {
-            webPendingDay += d;
-            webPendingNight += n;
-          }
-        } else {
-          webConfirmedDay += d;
-          webConfirmedNight += n;
-        }
-      });
+      const manualDay = Math.max(0, parseInt(publicConfig.manualDaySold, 10) || 0);
+      const manualNight = Math.max(0, parseInt(publicConfig.manualNightSold, 10) || 0);
 
-      const manualDay = Math.max(0, parseInt(config.manualDaySold, 10) || 0);
-      const manualNight = Math.max(0, parseInt(config.manualNightSold, 10) || 0);
-
-      const dayCap = parseInt(config.dayCap, 10) || 264;
-      const nightCap = parseInt(config.nightCap, 10) || 264;
-      const totalGoal = parseInt(config.goalTotal, 10) || 300;
+      const dayCap = parseInt(publicConfig.dayCap, 10) || 264;
+      const nightCap = parseInt(publicConfig.nightCap, 10) || 264;
+      const totalGoal = parseInt(publicConfig.goalTotal, 10) || 300;
 
       const daySold = webConfirmedDay + manualDay;
       const nightSold = webConfirmedNight + manualNight;
-
       const totalSold = daySold + nightSold;
-      const remaining = Math.max(0, totalGoal - totalSold);
-      const overCount = Math.max(0, totalSold - totalGoal);
-
-      const dayRemain = Math.max(0, dayCap - daySold);
-      const nightRemain = Math.max(0, nightCap - nightSold);
-
-      const dayAvailableForBooking = Math.max(0, dayCap - (daySold + webPendingDay));
-      const nightAvailableForBooking = Math.max(0, nightCap - (nightSold + webPendingNight));
-
-      const pct = totalGoal > 0 ? Math.floor((totalSold / totalGoal) * 100) : 0;
-      const barWidthPct = Math.min(100, pct);
 
       return {
-        webConfirmedDay, webConfirmedNight,
-        webPendingDay, webPendingNight,
-        manualDay, manualNight,
-        dayCap, nightCap,
-        daySold, nightSold,
-        dayRemain, nightRemain,
-        dayAvailableForBooking, nightAvailableForBooking,
-        totalSold, totalGoal, remaining, overCount, pct, barWidthPct
+        webConfirmedDay,
+        webConfirmedNight,
+        webPendingDay,
+        webPendingNight,
+        manualDay,
+        manualNight,
+        dayCap,
+        nightCap,
+        daySold,
+        nightSold,
+        dayRemain: Math.max(0, dayCap - daySold),
+        nightRemain: Math.max(0, nightCap - nightSold),
+        totalSold,
+        totalGoal,
+        remaining: Math.max(0, totalGoal - totalSold),
+        overCount: Math.max(0, totalSold - totalGoal),
+        pct: totalGoal > 0 ? Math.floor((totalSold / totalGoal) * 100) : 0,
+        barWidthPct: totalGoal > 0 ? Math.min(100, Math.floor((totalSold / totalGoal) * 100)) : 0
       };
     }
 
+    // ==================== 申込送信（サーバーAPI経由） ====================
     async function submitOrder() {
       const errEl = document.getElementById("orderErrorMsg");
       errEl.classList.add("hidden");
 
+      if (!isConfigured) {
+        errEl.textContent = "FirebaseおよびAPI設定が完了していないため送信できません。";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
       const name = document.getElementById("buyerName").value.trim();
       const email = document.getElementById("buyerEmail").value.trim();
-      const { dayQty, nightQty, totalQty } = getSelectedQuantities();
+      const { dayQty, nightQty } = getSelectedQuantities();
 
       if (!name) {
         errEl.textContent = "お申込者のお名前を入力してください。";
@@ -949,23 +1100,31 @@
         return;
       }
 
-      let recipientName = "", zip = "", phone = "", address = "";
+      const payload = {
+        name,
+        email,
+        sessionType: selectedSession,
+        dayQty,
+        nightQty,
+        ticketFormat: selectedFormat,
+        paymentMethod: selectedPay
+      };
+
       if (selectedFormat === "paper") {
-        recipientName = document.getElementById("recipientName").value.trim();
-        zip = document.getElementById("buyerZip").value.trim();
-        phone = document.getElementById("buyerPhone").value.trim();
-        address = document.getElementById("buyerAddress").value.trim();
-        if (!recipientName || !zip || !phone || !address) {
+        payload.recipientName = document.getElementById("recipientName").value.trim();
+        payload.zip = document.getElementById("buyerZip").value.trim();
+        payload.phone = document.getElementById("buyerPhone").value.trim();
+        payload.address = document.getElementById("buyerAddress").value.trim();
+        if (!payload.recipientName || !payload.zip || !payload.phone || !payload.address) {
           errEl.textContent = "紙チケットの発送に必要な「お届け先のお名前・郵便番号・電話番号・ご住所」をすべて入力してください。";
           errEl.classList.remove("hidden");
           return;
         }
       }
 
-      let payerName = "";
       if (selectedPay === "bank") {
-        payerName = document.getElementById("bankPayerName").value.trim();
-        if (!payerName) {
+        payload.payerName = document.getElementById("bankPayerName").value.trim();
+        if (!payload.payerName) {
           errEl.textContent = "銀行振込の照合に必要な「お振込名義（お名前）」を入力してください。";
           errEl.classList.remove("hidden");
           return;
@@ -974,79 +1133,125 @@
 
       const btn = document.getElementById("submitOrderBtn");
       btn.disabled = true;
-      btn.textContent = "お申し込み処理中...";
+      btn.textContent = "サーバーで金額・在庫を確認中...";
 
-      await fetchCloudData(true);
-      const stats = getSalesStats();
-
-      if (dayQty > stats.dayAvailableForBooking) {
-        errEl.textContent = "申し訳ありません。昼公演の受付可能枠はあと " + stats.dayAvailableForBooking + " 枚です。";
+      try {
+        if(!acceptingOrders) throw new Error("ただいま新規のお申し込みを停止しています。");
+        const draft=JSON.stringify(payload);
+        if(!submitAttempt || submitAttempt.draft!==draft) submitAttempt={draft,id:crypto.randomUUID()};
+        const data = await apiFetch("/orders", { method: "POST", body: {...payload,requestId:submitAttempt.id} });
+        verifiedSessionToken = data.sessionToken || "";
+        if (verifiedSessionToken) {
+          sessionStorage.setItem(SESSION_STORAGE_KEY, verifiedSessionToken);
+        }
+        if (data.order) {
+          verifiedOrders = [data.order];
+          renderMyTickets();
+        }
+        if (data.checkoutUrl && isSafeUrl(data.checkoutUrl)) {
+          window.location.href = data.checkoutUrl;
+          return;
+        }
+        document.getElementById("myTicketSection").scrollIntoView({ behavior: "smooth" });
+      } catch (err) {
+        errEl.textContent = err.message;
         errEl.classList.remove("hidden");
+      } finally {
         btn.disabled = false;
         btn.textContent = "✨ この内容で申し込む（お支払い案内へ）";
+      }
+    }
+
+    // ==================== 登録済みメールへの本人確認リンク要求 ====================
+    async function requestStatusLink() {
+      const email = document.getElementById("statusEmailInput").value.trim();
+      const msgEl = document.getElementById("statusLinkMsg");
+      const btn = document.getElementById("requestStatusLinkBtn");
+
+      msgEl.classList.remove("hidden");
+      if (!isConfigured) {
+        msgEl.className = "text-xs font-bold text-rose-300";
+        msgEl.textContent = "⚠️ API設定が未完了です。";
         return;
       }
-      if (nightQty > stats.nightAvailableForBooking) {
-        errEl.textContent = "申し訳ありません。夜公演の受付可能枠はあと " + stats.nightAvailableForBooking + " 枚です。";
-        errEl.classList.remove("hidden");
+      if (!email || !email.includes("@")) {
+        msgEl.className = "text-xs font-bold text-rose-300";
+        msgEl.textContent = "正しいメールアドレスを入力してください。";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "送信中...";
+      try {
+        const data = await apiFetch("/status/request-link", {
+          method: "POST",
+          body: { email }
+        });
+        msgEl.className = "text-xs font-bold text-emerald-300";
+        msgEl.textContent = "✅ " + (data.message || "確認リンクを送信しました。");
+        document.getElementById("statusEmailInput").value = "";
+      } catch (err) {
+        msgEl.className = "text-xs font-bold text-rose-300";
+        msgEl.textContent = "❌ " + err.message;
+      } finally {
         btn.disabled = false;
-        btn.textContent = "✨ この内容で申し込む（お支払い案内へ）";
-        return;
+        btn.textContent = "📧 確認リンクを送信";
       }
-
-      const price = parseInt(config.ticketPrice, 10) || 3500;
-      const shipFee = selectedFormat === "paper" ? (parseInt(config.shippingFee, 10) || 120) : 0;
-      const orderNo = "KOI-" + Math.floor(1000 + Math.random() * 9000);
-      const orderId = "ORD_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
-
-      const newOrder = {
-        id: orderId,
-        orderNo: orderNo,
-        name: name,
-        recipientName: recipientName || name,
-        payerName: payerName || name,
-        email: email,
-        sessionType: selectedSession,
-        dayQty: dayQty,
-        nightQty: nightQty,
-        totalQty: totalQty,
-        shippingFee: shipFee,
-        totalPrice: (totalQty * price) + shipFee,
-        ticketFormat: selectedFormat,
-        zip: zip,
-        phone: phone,
-        address: address,
-        paymentMethod: selectedPay,
-        paid: false,
-        shipped: false,
-        cancelled: false,
-        createdAt: Date.now()
-      };
-
-      orders.push(newOrder);
-      myOrderIds.push(orderId);
-      localStorage.setItem(KEY_MY_ORDERS, JSON.stringify(myOrderIds));
-
-      await writeOrderToCloud(newOrder);
-
-      btn.disabled = false;
-      btn.textContent = "✨ この内容で申し込む（お支払い案内へ）";
-      document.getElementById("myTicketSection").scrollIntoView({ behavior: "smooth" });
     }
 
-    function scrollToFormForAdditional() {
-      document.getElementById("orderFormSection").scrollIntoView({ behavior: "smooth" });
+    async function fetchMyOrderStatus(showFeedback) {
+      if (!verifiedSessionToken || !isConfigured) return;
+      try {
+        const data = await apiFetch("/status/me", {
+          method: "POST",
+          body: { sessionToken: verifiedSessionToken }
+        });
+        verifiedOrders = Array.isArray(data.orders) ? data.orders : [];
+        renderMyTickets();
+        if (showFeedback) {
+          const btn = document.getElementById("refreshMyOrdersBtn");
+          btn.textContent = "✅ 更新しました";
+          setTimeout(() => { btn.textContent = "🔄 最新状況に更新"; }, 2000);
+        }
+      } catch (err) {
+        verifiedSessionToken = "";
+        sessionStorage.removeItem(SESSION_STORAGE_KEY);
+        if (showFeedback) alert(err.message);
+      }
     }
 
+    async function resumeStripeCheckout(orderId) {
+      if (!verifiedSessionToken) return;
+      try {
+        const data = await apiFetch("/status/resume-checkout", {
+          method: "POST",
+          body: { sessionToken: verifiedSessionToken, orderId }
+        });
+        if (data.checkoutUrl && isSafeUrl(data.checkoutUrl)) {
+          window.location.href = data.checkoutUrl;
+        }
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function copyAccountNumber() {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText("2686319");
+        alert("口座番号「2686319」をコピーしました！");
+      }
+    }
+
+    // ==================== 画面描画（DOM構築・XSS防止） ====================
     function renderAll() {
       updateTotalAmount();
       renderMeterAndRewards();
       renderMyTickets();
-      renderAdminView();
+      if (currentAdminUser) renderAdminView();
     }
 
     function renderMeterAndRewards() {
-      const stats = getSalesStats();
+      const stats = getPublicSalesStats();
       const pctEl = document.getElementById("meterPercentText");
       const pctSubEl = document.getElementById("percentSubLabel");
       const topBadge = document.getElementById("meterTopBadge");
@@ -1054,20 +1259,18 @@
       const remainTextEl = document.getElementById("meterRemainingText");
       const remainUnitEl = document.getElementById("meterRemainingUnit");
       const hintEl = document.getElementById("nextMilestoneHint");
-      const barEl = document.getElementById("meterBarFill");
 
-      document.getElementById("meterSoldText").textContent = stats.totalSold;
-      document.getElementById("meterGoalText").textContent = stats.totalGoal;
-      barEl.style.width = stats.barWidthPct + "%";
+      document.getElementById("meterSoldText").textContent = String(stats.totalSold);
+      document.getElementById("meterGoalText").textContent = String(stats.totalGoal);
+      document.getElementById("meterBarFill").style.width = stats.barWidthPct + "%";
 
       if (stats.totalSold > stats.totalGoal) {
         pctEl.textContent = stats.pct + "%";
         pctEl.className = "text-2xl sm:text-3xl font-black text-rose-400 leading-none";
         pctSubEl.textContent = "🔥 100% OVER!!";
         pctSubEl.className = "text-xs text-amber-300 font-black";
-        topBadge.textContent = "🎊 目標300枚突破！現在 " + stats.pct + "% OVER達成中！";
+        topBadge.textContent = "🎊 目標" + stats.totalGoal + "枚突破！現在 " + stats.pct + "% OVER達成中！";
         topBadge.className = "bg-gradient-to-r from-amber-400 to-rose-500 text-slate-950 text-xs sm:text-sm font-black px-3 py-1 rounded-full shadow";
-
         remainTitleEl.textContent = "目標300枚突破！";
         remainTextEl.textContent = "+" + stats.overCount;
         remainUnitEl.textContent = "枚 OVER!";
@@ -1077,9 +1280,8 @@
         pctEl.className = "text-2xl sm:text-3xl font-black text-amber-300 leading-none";
         pctSubEl.textContent = "🎊 目標達成！";
         pctSubEl.className = "text-xs text-amber-300 font-black";
-        topBadge.textContent = "🎊 目標300枚（100%）達成ありがとうございます！";
+        topBadge.textContent = "🎊 目標" + stats.totalGoal + "枚（100%）達成ありがとうございます！";
         topBadge.className = "bg-amber-400 text-slate-950 text-xs sm:text-sm font-black px-3 py-1 rounded-full";
-
         remainTitleEl.textContent = "目標達成まであと";
         remainTextEl.textContent = "0";
         remainUnitEl.textContent = "枚";
@@ -1091,25 +1293,21 @@
         pctSubEl.className = "text-xs text-slate-400 font-bold";
         topBadge.textContent = "昼・夜合計" + stats.totalGoal + "枚で100%達成！";
         topBadge.className = "bg-pink-600 text-white text-xs sm:text-sm font-black px-3 py-1 rounded-full";
-
         remainTitleEl.textContent = "目標達成まであと";
-        remainTextEl.textContent = stats.remaining;
+        remainTextEl.textContent = String(stats.remaining);
         remainUnitEl.textContent = "枚";
       }
 
       document.getElementById("daySoldDetail").textContent = "現在 " + stats.daySold + " 枚";
       document.getElementById("dayRemainBadge").textContent = stats.dayRemain === 0 ? "SOLD OUT" : "残り " + stats.dayRemain + " 席";
-
       document.getElementById("nightSoldDetail").textContent = "現在 " + stats.nightSold + " 枚";
       document.getElementById("nightRemainBadge").textContent = stats.nightRemain === 0 ? "SOLD OUT" : "残り " + stats.nightRemain + " 席";
 
       const pendingTotal = stats.webPendingDay + stats.webPendingNight;
       const pendingNotice = document.getElementById("pendingNoticeText");
-      if (config.countOnlyPaid && pendingTotal > 0) {
-        pendingNotice.textContent = "※上記以外に「お支払い確認待ち」が " + pendingTotal + " 枚あります";
-      } else {
-        pendingNotice.textContent = "";
-      }
+      pendingNotice.textContent = (publicConfig.countOnlyPaid && pendingTotal > 0)
+        ? "※上記以外に「お支払い確認待ち」が " + pendingTotal + " 枚あります"
+        : "";
 
       const milestones = [
         { pct: 30, targetCount: Math.round(stats.totalGoal * 0.3), title: "30%達成（" + Math.round(stats.totalGoal * 0.3) + "枚）", desc: "限定メモリアル画像①（2枚セット）", type: "img30" },
@@ -1119,210 +1317,242 @@
       ];
 
       if (stats.totalSold < stats.totalGoal) {
-        const nextMs = milestones.find(m => stats.totalSold < m.targetCount);
+        const nextMs = milestones.find((m) => stats.totalSold < m.targetCount);
         if (nextMs) {
-          const diff = Math.max(1, nextMs.targetCount - stats.totalSold);
-          hintEl.textContent = nextMs.pct + "%解放まであと" + diff + "枚";
+          hintEl.textContent = nextMs.pct + "%解放まであと" + Math.max(1, nextMs.targetCount - stats.totalSold) + "枚";
         }
       }
 
       const grid = document.getElementById("rewardsGrid");
-      grid.innerHTML = milestones.map(m => {
+      clearEl(grid);
+      milestones.forEach((m) => {
         const unlocked = stats.totalSold >= m.targetCount;
         const remainToUnlock = Math.max(0, m.targetCount - stats.totalSold);
+        const card = el(
+          "div",
+          unlocked
+            ? "h-20 bg-gradient-to-r from-amber-500/20 to-pink-500/20 border border-amber-400 rounded-xl px-4 py-3 flex items-center justify-between gap-2"
+            : "h-20 bg-slate-950/60 border border-slate-700/80 rounded-xl px-4 py-3 flex items-center justify-between gap-2 opacity-80"
+        );
+
+        const left = el("div", "min-w-0");
+        const topRow = el("div", "flex items-center gap-1.5");
+        topRow.appendChild(
+          el("span", unlocked ? "bg-amber-400 text-slate-950 text-xs font-black px-2 py-0.5 rounded" : "bg-slate-800 text-slate-300 text-xs font-bold px-2 py-0.5 rounded", unlocked ? "🔓 解放済" : "🔒 未解放")
+        );
+        topRow.appendChild(
+          el("span", unlocked ? "text-xs sm:text-sm font-black text-amber-300 truncate" : "text-xs sm:text-sm font-bold text-slate-200 truncate", m.title)
+        );
+        left.appendChild(topRow);
+        left.appendChild(el("div", unlocked ? "text-xs sm:text-sm font-bold text-white truncate mt-1" : "text-xs sm:text-sm font-bold text-slate-300 truncate mt-1", m.desc));
+        card.appendChild(left);
+
         if (unlocked) {
-          return '<div class="h-20 bg-gradient-to-r from-amber-500/20 to-pink-500/20 border border-amber-400 rounded-xl px-4 py-3 flex items-center justify-between gap-2">' +
-            '<div class="min-w-0">' +
-              '<div class="flex items-center gap-1.5">' +
-                '<span class="bg-amber-400 text-slate-950 text-xs font-black px-2 py-0.5 rounded">🔓 解放済</span>' +
-                '<span class="text-xs sm:text-sm font-black text-amber-300 truncate">' + m.title + '</span>' +
-              '</div>' +
-              '<div class="text-xs sm:text-sm font-bold text-white truncate mt-1">' + m.desc + '</div>' +
-            '</div>' +
-            '<button type="button" onclick="openRewardModal(\'' + m.type + '\')" class="bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-black px-3.5 py-2 rounded-lg shrink-0 shadow cursor-pointer">' +
-              '見る' +
-            '</button>' +
-          '</div>';
+          const btn = el("button", "bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-black px-3.5 py-2 rounded-lg shrink-0 shadow cursor-pointer", "見る");
+          btn.type = "button";
+          btn.dataset.rewardType = m.type;
+          card.appendChild(btn);
         } else {
-          return '<div class="h-20 bg-slate-950/60 border border-slate-700/80 rounded-xl px-4 py-3 flex items-center justify-between gap-2 opacity-80">' +
-            '<div class="min-w-0">' +
-              '<div class="flex items-center gap-1.5">' +
-                '<span class="bg-slate-800 text-slate-300 text-xs font-bold px-2 py-0.5 rounded">🔒 未解放</span>' +
-                '<span class="text-xs sm:text-sm font-bold text-slate-200 truncate">' + m.title + '</span>' +
-              '</div>' +
-              '<div class="text-xs sm:text-sm font-bold text-slate-300 truncate mt-1">' + m.desc + '</div>' +
-            '</div>' +
-            '<div class="text-right shrink-0">' +
-              '<div class="text-xs sm:text-sm font-black text-pink-300">あと' + remainToUnlock + '枚</div>' +
-            '</div>' +
-          '</div>';
+          const right = el("div", "text-right shrink-0");
+          right.appendChild(el("div", "text-xs sm:text-sm font-black text-pink-300", "あと" + remainToUnlock + "枚"));
+          card.appendChild(right);
         }
-      }).join("");
+        grid.appendChild(card);
+      });
+    }
+
+    function createTicketImageCard(sessionLabel, badgeClass, borderClass, order, primarySrc, fallbackSrc) {
+      const box = el("div", "bg-slate-950/90 rounded-xl p-3.5 border " + borderClass + " space-y-2.5");
+      const top = el("div", "flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm");
+      top.appendChild(el("span", badgeClass + " text-slate-950 font-black px-3 py-0.5 rounded-full", sessionLabel));
+      const qty = sessionLabel.includes("昼") ? order.dayQty : order.nightQty;
+      top.appendChild(el("span", "font-black text-amber-300", "整理番号：" + order.orderNo + "（" + qty + "枚）"));
+      box.appendChild(top);
+
+      const img = el("img", "w-full rounded-lg shadow border border-amber-300/40");
+      img.src = primarySrc;
+      img.alt = "恋するオルゴール " + sessionLabel + "チケット";
+      img.addEventListener("error", () => {
+        if (!img.dataset.fallbackUsed) {
+          img.dataset.fallbackUsed = "1";
+          img.src = fallbackSrc;
+        }
+      });
+      box.appendChild(img);
+
+      const foot = el("div", "flex flex-wrap justify-between items-center gap-2 text-xs text-slate-200 px-1 font-bold");
+      foot.appendChild(el("span", "", order.ticketFormat === "paper" ? "✉️ 紙チケット郵送" : "📱 電子チケット"));
+      if (order.ticketFormat === "paper") {
+        foot.appendChild(el("span", order.shipped ? "bg-emerald-500 text-slate-950 px-3 py-0.5 rounded-full font-black" : "bg-amber-400 text-slate-950 px-3 py-0.5 rounded-full font-black", order.shipped ? "✅ 発送済み" : "📦 発送待ち"));
+      }
+      box.appendChild(foot);
+      return box;
     }
 
     function renderMyTickets() {
       const sec = document.getElementById("myTicketSection");
-      const myList = orders.filter(o => myOrderIds.includes(o.id));
-      if (myList.length === 0) {
+      if (!verifiedOrders || verifiedOrders.length === 0) {
         sec.classList.add("hidden");
         return;
       }
       sec.classList.remove("hidden");
 
-      const latest = myList[myList.length - 1];
+      const latest = verifiedOrders[verifiedOrders.length - 1];
       const payBox = document.getElementById("paymentInstructionBox");
+      clearEl(payBox);
+
       const isPaper = latest.ticketFormat === "paper";
-      const shipNote = isPaper ? "（紙チケット・郵送料120円込）" : "（電子チケット・送料無料）";
+      const shipNote = isPaper ? "（紙チケット・郵送料" + Number(latest.shippingFee || 0) + "円込）" : "（電子チケット・送料無料）";
 
       if (latest.paid) {
-        payBox.innerHTML =
-          '<div class="flex items-center gap-2 text-emerald-400 font-black text-base">' +
-            '<span>✅ お支払い確認完了（正式発券済み）</span>' +
-          '</div>' +
-          '<p class="text-slate-200 text-sm font-bold">ご入金ありがとうございました！あなたのチケット枚数が応援メーターに加算されました✨</p>';
+        const head = el("div", "flex flex-wrap items-center justify-between gap-2");
+        head.appendChild(el("span", "text-emerald-400 font-black text-base", "✅ お支払い確認完了"));
+        if (isPaper) {
+          head.appendChild(el("span", latest.shipped ? "bg-emerald-500 text-slate-950 font-black px-3 py-1 rounded-full text-xs sm:text-sm" : "bg-amber-400 text-slate-950 font-black px-3 py-1 rounded-full text-xs sm:text-sm", latest.shipped ? "✅ 紙チケット：発送済み" : "📦 紙チケット：発送待ち"));
+        } else {
+          head.appendChild(el("span", "bg-sky-400 text-slate-950 font-black px-3 py-1 rounded-full text-xs sm:text-sm", "📱 電子チケット発券済み"));
+        }
+        payBox.appendChild(head);
+        payBox.appendChild(el("p", "text-slate-200 text-sm font-bold", isPaper
+          ? (latest.shipped ? "ご指定のご住所へ紙チケットを発送済みです。到着まで今しばらくお待ちください。" : "現在、紙チケットは発送準備中（発送待ち）です。発送が完了するとこの画面が「発送済み」に更新されます。")
+          : "下の電子チケット画面をスクリーンショット保存のうえ、当日受付でご提示ください。"));
       } else if (latest.paymentMethod === "stripe") {
-        const targetStripeUrl = isPaper
-          ? (config.stripePaperUrl || DEFAULT_STRIPE_PAPER)
-          : (config.stripeElectronicUrl || DEFAULT_STRIPE_ELECTRONIC);
-        const btnLabel = isPaper
-          ? "💳 紙チケット（送料込み）Stripe決済画面へ進む"
-          : "💳 電子チケット Stripe決済画面へ進む";
-
-        payBox.innerHTML =
-          '<div class="font-black text-pink-300 text-base sm:text-lg">⏳ ステータス：クレジットカード決済手続き待ち</div>' +
-          '<div class="text-slate-100 text-sm sm:text-base font-bold">' +
-            'お申し込み枚数：<span class="text-amber-300 font-black text-lg">合計 ' + latest.totalQty + ' 枚</span> ／ ' +
-            'お支払い合計：<span class="font-black text-amber-300 text-lg">' + latest.totalPrice.toLocaleString() + '円</span> ' +
-            '<span class="text-xs text-slate-300">' + shipNote + '</span>' +
-          '</div>' +
-
-          '<div class="stripe-alert-flash rounded-2xl p-4 sm:p-5 border-4 space-y-2.5 text-center sm:text-left">' +
-            '<div class="text-amber-300 font-black text-base sm:text-xl blink-strong flex items-center justify-center sm:justify-start gap-1.5">' +
-              '<span class="text-2xl">🚨</span>' +
-              '<span>【必読】Stripe画面で必ず枚数を揃えてください！</span>' +
-            '</div>' +
-            '<p class="text-white font-black text-sm sm:text-lg leading-relaxed">' +
-              'Stripe画面では枚数が自動連動しないため、<br>' +
-              '<span class="bg-amber-300 text-rose-950 px-2.5 py-1 rounded-lg font-black text-base sm:text-xl inline-block mt-1 shadow">お申込みフォーム入力の枚数【 ' + latest.totalQty + '枚 】を入力し購入してください！</span>' +
-            '</p>' +
-          '</div>' +
-
-          '<div class="pt-1">' +
-            '<a href="' + esc(targetStripeUrl) + '" target="_blank" rel="noopener noreferrer" class="block w-full text-center bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-5 py-4 rounded-xl shadow-xl text-base sm:text-lg transition">' +
-              btnLabel + '（数量を「' + latest.totalQty + '」にして購入）' +
-            '</a>' +
-          '</div>';
+        payBox.appendChild(el("div", "font-black text-pink-300 text-base sm:text-lg", "⏳ ステータス：クレジットカード決済手続き待ち"));
+        payBox.appendChild(el("div", "text-slate-100 text-sm sm:text-base font-bold", "お申し込み枚数：合計 " + latest.totalQty + " 枚 ／ お支払い合計：" + Number(latest.totalPrice).toLocaleString() + "円 " + shipNote));
+        const resumeBtn = el("button", "block w-full text-center bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-5 py-4 rounded-xl shadow-xl text-base sm:text-lg transition cursor-pointer", "💳 Stripe決済画面へ進む（" + Number(latest.totalPrice).toLocaleString() + "円・自動連動）");
+        resumeBtn.type = "button";
+        resumeBtn.dataset.action = "resume-checkout";
+        resumeBtn.dataset.orderId = latest.id;
+        payBox.appendChild(resumeBtn);
       } else {
-        const dispPayer = latest.payerName || latest.name;
-        payBox.innerHTML =
-          '<div class="font-black text-amber-300 text-base">⏳ ステータス：銀行振込手続き待ち</div>' +
-          '<p class="text-slate-100 text-sm sm:text-base font-bold">お振込合計金額：<span class="font-black text-amber-300 text-lg">' + latest.totalPrice.toLocaleString() + '円</span> <span class="text-xs text-slate-300">' + shipNote + '</span></p>' +
-          '<div class="bg-slate-900 p-4 rounded-xl border border-amber-400/40 space-y-2.5">' +
-            '<div class="font-bold text-amber-100 whitespace-pre-line leading-relaxed text-xs sm:text-sm">' + esc(config.bankInfo || DEFAULT_BANK_INFO) + '</div>' +
-            '<div class="pt-1 flex flex-wrap items-center gap-2">' +
-              '<button type="button" onclick="copyAccountNumber()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-black px-3.5 py-2 rounded-lg">📋 口座番号「2686319」をコピー</button>' +
-              '<span class="text-xs sm:text-sm text-pink-300 font-bold">※お振込名義：「' + esc(dispPayer) + '」様</span>' +
-            '</div>' +
-          '</div>';
+        payBox.appendChild(el("div", "font-black text-amber-300 text-base", "⏳ ステータス：銀行振込手続き待ち"));
+        payBox.appendChild(el("p", "text-slate-100 text-sm sm:text-base font-bold", "お振込合計金額：" + Number(latest.totalPrice).toLocaleString() + "円 " + shipNote));
+        const bankWrap = el("div", "bg-slate-900 p-4 rounded-xl border border-amber-400/40 space-y-2.5");
+        bankWrap.appendChild(el("div", "font-bold text-amber-100 whitespace-pre-line leading-relaxed text-xs sm:text-sm", publicConfig.bankInfo || DEFAULT_BANK_INFO));
+        const copyBtn = el("button", "bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-black px-3.5 py-2 rounded-lg cursor-pointer", "📋 口座番号「2686319」をコピー");
+        copyBtn.type = "button";
+        copyBtn.dataset.action = "copy-account";
+        bankWrap.appendChild(copyBtn);
+        payBox.appendChild(bankWrap);
       }
 
       const container = document.getElementById("issuedTicketsContainer");
-      container.innerHTML = myList.map(ord => {
-        const canShowTicket = !config.countOnlyPaid || ord.paid;
+      clearEl(container);
+
+      verifiedOrders.forEach((ord, idx) => {
+        if (idx > 0) container.appendChild(el("hr", "border-slate-700 my-4"));
+        const isPaperOrd = ord.ticketFormat === "paper";
+        const canShowTicket = !publicConfig.countOnlyPaid || ord.paid;
+
+        const block = el("div", "space-y-2.5");
+        const headerRow = el("div", "flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 rounded-xl p-3.5 border border-slate-700");
+        headerRow.appendChild(el("span", "font-mono font-black text-amber-300 text-sm sm:text-base", "整理番号：" + ord.orderNo));
+
+        const badges = el("div", "flex flex-wrap gap-1.5");
+        badges.appendChild(el("span", ord.paid ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 px-2.5 py-0.5 rounded-full text-xs font-bold" : "bg-amber-500/20 text-amber-300 border border-amber-400/40 px-2.5 py-0.5 rounded-full text-xs font-bold", ord.paid ? "✅ 入金確認済" : "⏳ 入金確認待ち"));
+        if (isPaperOrd) {
+          badges.appendChild(el("span", ord.shipped ? "bg-emerald-500 text-slate-950 px-3 py-0.5 rounded-full text-xs font-black" : "bg-amber-400 text-slate-950 px-3 py-0.5 rounded-full text-xs font-black", ord.shipped ? "✅ 発送済み" : "📦 発送待ち"));
+        } else {
+          badges.appendChild(el("span", "bg-sky-500/20 text-sky-300 border border-sky-400/40 px-2.5 py-0.5 rounded-full text-xs font-bold", "📱 電子チケット"));
+        }
+        headerRow.appendChild(badges);
+        block.appendChild(headerRow);
+
+        block.appendChild(el("div", "text-xs sm:text-sm text-slate-200 font-bold px-1", "昼公演：" + ord.dayQty + "枚 ／ 夜公演：" + ord.nightQty + "枚（合計 " + Number(ord.totalPrice).toLocaleString() + "円）"));
 
         if (!canShowTicket) {
-          return '<div class="bg-slate-900/90 rounded-xl p-4 border border-slate-700 text-xs sm:text-sm space-y-1.5">' +
-            '<div class="flex justify-between items-center">' +
-              '<span class="font-mono font-black text-amber-300">申込番号：' + esc(ord.orderNo) + '</span>' +
-              '<span class="bg-amber-500/20 text-amber-300 border border-amber-400/40 px-2.5 py-0.5 rounded-full text-xs font-bold">⏳ 入金確認待ち</span>' +
-            '</div>' +
-            '<div class="text-slate-200 font-bold">お名前：' + esc(ord.name) + ' 様 ／ 昼:' + ord.dayQty + '枚・夜:' + ord.nightQty + '枚（計 ' + ord.totalPrice.toLocaleString() + '円）</div>' +
-            (ord.ticketFormat === "paper" ? '<div class="text-xs text-pink-200 font-bold">📮 発送先宛名：' + esc(ord.recipientName || ord.name) + ' 様</div>' : '') +
-            '<div class="text-xs text-pink-300 font-bold">🔒 ご入金確認後、こちらに記念チケット画像が表示されます。</div>' +
-          '</div>';
+          block.appendChild(el("div", "text-xs text-pink-300 font-bold px-1", "🔒 ご入金確認が完了すると、こちらに記念チケット画像が表示されます。"));
+          if (ord.paymentMethod === "stripe" && !ord.paid) {
+            const btn = el("button", "bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs px-4 py-2 rounded-lg cursor-pointer", "💳 この注文のStripe決済へ進む");
+            btn.type = "button";
+            btn.dataset.action = "resume-checkout";
+            btn.dataset.orderId = ord.id;
+            block.appendChild(btn);
+          }
+        } else {
+          block.appendChild(el("div", "text-xs sm:text-sm font-bold text-amber-200 px-1", "📸 当日受付でご提示いただけるようスクリーンショット保存してください。"));
+          if (ord.dayQty > 0) {
+            block.appendChild(createTicketImageCard("☀️ 昼公演（13:00開演）", "bg-sky-400", "border-sky-400/70", ord, IMG_DAY_PRIMARY, IMG_DAY_FALLBACK));
+          }
+          if (ord.nightQty > 0) {
+            block.appendChild(createTicketImageCard("🌙 夜公演（17:30開演）", "bg-purple-400", "border-purple-400/70", ord, IMG_NIGHT_PRIMARY, IMG_NIGHT_FALLBACK));
+          }
         }
-
-        let ticketsHtml = "";
-        if (ord.dayQty > 0) {
-          ticketsHtml +=
-            '<div class="bg-slate-950/90 rounded-xl p-3.5 border border-sky-400/70 space-y-2.5">' +
-              '<div class="flex items-center justify-between gap-2 text-xs sm:text-sm">' +
-                '<span class="bg-sky-400 text-slate-950 font-black px-3 py-0.5 rounded-full">☀️ 昼公演（13:00開演）</span>' +
-                '<span class="font-black text-amber-300">整理番号：' + esc(ord.orderNo) + '（' + ord.dayQty + '枚）</span>' +
-              '</div>' +
-              '<img src="' + IMG_DAY_PRIMARY + '" onerror="this.onerror=null;this.src=\'' + IMG_DAY_FALLBACK + '\';" alt="恋するオルゴール 昼公演チケット" class="w-full rounded-lg shadow border border-amber-300/40" />' +
-              '<div class="flex justify-between items-center text-xs text-slate-200 px-1 font-bold">' +
-                '<span>ご購入者：<strong class="text-white">' + esc(ord.name) + ' 様</strong></span>' +
-                '<span>' + (ord.ticketFormat === "paper" ? "✉️ 紙チケット郵送" : "📱 電子チケット") + '</span>' +
-              '</div>' +
-            '</div>';
-        }
-
-        if (ord.nightQty > 0) {
-          ticketsHtml +=
-            '<div class="bg-slate-950/90 rounded-xl p-3.5 border border-purple-400/70 space-y-2.5 mt-3">' +
-              '<div class="flex items-center justify-between gap-2 text-xs sm:text-sm">' +
-                '<span class="bg-purple-400 text-slate-950 font-black px-3 py-0.5 rounded-full">🌙 夜公演（17:30開演）</span>' +
-                '<span class="font-black text-amber-300">整理番号：' + esc(ord.orderNo) + '（' + ord.nightQty + '枚）</span>' +
-              '</div>' +
-              '<img src="' + IMG_NIGHT_PRIMARY + '" onerror="this.onerror=null;this.src=\'' + IMG_NIGHT_FALLBACK + '\';" alt="恋するオルゴール 夜公演チケット" class="w-full rounded-lg shadow border border-amber-300/40" />' +
-              '<div class="flex justify-between items-center text-xs text-slate-200 px-1 font-bold">' +
-                '<span>ご購入者：<strong class="text-white">' + esc(ord.name) + ' 様</strong></span>' +
-                '<span>' + (ord.ticketFormat === "paper" ? "✉️ 紙チケット郵送" : "📱 電子チケット") + '</span>' +
-              '</div>' +
-            '</div>';
-        }
-
-        return '<div class="space-y-2">' +
-          '<div class="text-xs sm:text-sm font-bold text-amber-200">📸 当日受付でご提示いただけるようスクリーンショット保存してください。</div>' +
-          ticketsHtml +
-        '</div>';
-      }).join('<hr class="border-slate-700 my-3" />');
-    }
-
-    function copyAccountNumber() {
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText("2686319");
-        alert("口座番号「2686319」をコピーしました！");
-      }
+        container.appendChild(block);
+      });
     }
 
     function openRewardModal(type) {
       const modal = document.getElementById("rewardModal");
       const title = document.getElementById("rewardModalTitle");
       const body = document.getElementById("rewardModalBody");
+      clearEl(body);
 
       if (type === "img30") {
-        const img1 = config.reward30Url1 || DEFAULT_REWARD30_IMG1;
-        const img2 = config.reward30Url2 || DEFAULT_REWARD30_IMG2;
+        const img1 = publicConfig.reward30Url1 || DEFAULT_REWARD30_IMG1;
+        const img2 = publicConfig.reward30Url2 || DEFAULT_REWARD30_IMG2;
         title.textContent = "🎁 30%達成特典（90枚）：限定メモリアル画像（2枚組）";
-        body.innerHTML =
-          '<p class="text-amber-200 font-bold text-xs sm:text-sm">🎉 30%（90枚）達成ありがとうございます！限定メモリアル画像2枚をプレゼントいたします✨（長押しまたは下のボタンから保存できます）</p>' +
-          '<div class="space-y-5 pt-1">' +
-            '<div class="bg-slate-950/90 p-3 rounded-2xl border border-amber-400/50 space-y-2.5">' +
-              '<div class="text-xs font-black text-amber-300">✨ 限定メモリアル画像①（1枚目）</div>' +
-              '<img src="' + esc(img1) + '" onerror="this.onerror=null;this.src=\'' + FALLBACK_REWARD30_IMG1 + '\';" alt="30%達成特典画像1" class="w-full rounded-xl border border-amber-400/40 shadow-lg mx-auto" />' +
-              '<a href="' + esc(img1) + '" download target="_blank" class="inline-block bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm px-5 py-2 rounded-xl shadow">📥 1枚目の画像を開く・保存する</a>' +
-            '</div>' +
-            '<div class="bg-slate-950/90 p-3 rounded-2xl border border-amber-400/50 space-y-2.5">' +
-              '<div class="text-xs font-black text-amber-300">✨ 限定メモリアル画像①（2枚目）</div>' +
-              '<img src="' + esc(img2) + '" onerror="this.onerror=null;this.src=\'' + FALLBACK_REWARD30_IMG2 + '\';" alt="30%達成特典画像2" class="w-full rounded-xl border border-amber-400/40 shadow-lg mx-auto" />' +
-              '<a href="' + esc(img2) + '" download target="_blank" class="inline-block bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm px-5 py-2 rounded-xl shadow">📥 2枚目の画像を開く・保存する</a>' +
-            '</div>' +
-          '</div>';
+        body.appendChild(el("p", "text-amber-200 font-bold text-xs sm:text-sm", "🎉 30%（90枚）達成ありがとうございます！限定メモリアル画像2枚をプレゼントいたします✨"));
+
+        const items = [
+          { label: "✨ 限定メモリアル画像①（1枚目）", src: img1, fallback: FALLBACK_REWARD30_IMG1, btn: "📥 1枚目の画像を開く・保存する" },
+          { label: "✨ 限定メモリアル画像①（2枚目）", src: img2, fallback: FALLBACK_REWARD30_IMG2, btn: "📥 2枚目の画像を開く・保存する" }
+        ];
+        items.forEach((item) => {
+          const card = el("div", "bg-slate-950/90 p-3 rounded-2xl border border-amber-400/50 space-y-2.5");
+          card.appendChild(el("div", "text-xs font-black text-amber-300", item.label));
+          if (isSafeUrl(item.src)) {
+            const img = el("img", "w-full rounded-xl border border-amber-400/40 shadow-lg mx-auto");
+            img.src = item.src;
+            img.alt = item.label;
+            img.addEventListener("error", () => {
+              if (!img.dataset.fallbackUsed) {
+                img.dataset.fallbackUsed = "1";
+                img.src = item.fallback;
+              }
+            });
+            card.appendChild(img);
+            const a = el("a", "inline-block bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm px-5 py-2 rounded-xl shadow", item.btn);
+            a.href = item.src;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            card.appendChild(a);
+          }
+          body.appendChild(card);
+        });
       } else if (type === "img50") {
         title.textContent = "🎁 50%達成特典（150枚）：限定画像②";
-        body.innerHTML = config.reward50Url
-          ? '<img src="' + esc(config.reward50Url) + '" class="w-full rounded-xl border border-amber-400 mb-2" /><a href="' + esc(config.reward50Url) + '" target="_blank" class="inline-block bg-amber-400 text-slate-950 font-black px-4 py-2 rounded-xl">画像を開く・保存する</a>'
-          : '<p class="py-5 text-amber-200 font-bold">🎉 50%（150枚）達成おめでとうございます！限定画像はただいま準備中です✨</p>';
+        if (isSafeUrl(publicConfig.reward50Url)) {
+          const img = el("img", "w-full rounded-xl border border-amber-400 mb-2");
+          img.src = publicConfig.reward50Url;
+          body.appendChild(img);
+          const a = el("a", "inline-block bg-amber-400 text-slate-950 font-black px-4 py-2 rounded-xl", "画像を開く・保存する");
+          a.href = publicConfig.reward50Url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          body.appendChild(a);
+        } else {
+          body.appendChild(el("p", "py-5 text-amber-200 font-bold", "🎉 50%（150枚）達成おめでとうございます！限定画像はただいま準備中です✨"));
+        }
       } else if (type === "vid80") {
         title.textContent = "🎁 80%達成特典（240枚）：限定動画";
-        body.innerHTML = config.reward80Url
-          ? '<p class="mb-3">80%（240枚）達成ありがとうございます！以下のリンクより限定動画をご覧ください🎬</p><a href="' + esc(config.reward80Url) + '" target="_blank" class="inline-block bg-pink-500 text-white font-black px-4 py-2.5 rounded-xl shadow">🎬 限定スペシャル動画を視聴する</a>'
-          : '<p class="py-5 text-amber-200 font-bold">🎉 80%（240枚）達成おめでとうございます！限定動画はただいま準備中です✨</p>';
+        if (isSafeUrl(publicConfig.reward80Url)) {
+          body.appendChild(el("p", "mb-3", "80%（240枚）達成ありがとうございます！以下のリンクより限定動画をご覧ください🎬"));
+          const a = el("a", "inline-block bg-pink-500 text-white font-black px-4 py-2.5 rounded-xl shadow", "🎬 限定スペシャル動画を視聴する");
+          a.href = publicConfig.reward80Url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          body.appendChild(a);
+        } else {
+          body.appendChild(el("p", "py-5 text-amber-200 font-bold", "🎉 80%（240枚）達成おめでとうございます！限定動画はただいま準備中です✨"));
+        }
       } else {
         title.textContent = "🎊 100%達成特典（300枚）：限定グッズプレゼント！";
-        body.innerHTML = '<div class="py-4 space-y-2"><div class="text-3xl">🎊🎁✨</div><p class="text-base font-black text-amber-300">目標100%（300枚）達成ありがとうございます！！</p><p class="leading-relaxed">チケットをご購入いただいた皆様全員に、2027年1月9日(土)のコンサート当日会場にて「恋するオルゴール限定記念グッズ」をプレゼントいたします！</p></div>';
+        const box = el("div", "py-4 space-y-2");
+        box.appendChild(el("div", "text-3xl", "🎊🎁✨"));
+        box.appendChild(el("p", "text-base font-black text-amber-300", "目標100%（300枚）達成ありがとうございます！！"));
+        box.appendChild(el("p", "leading-relaxed", "チケットをご購入いただいた皆様全員に、2027年1月9日(土)のコンサート当日会場にて「恋するオルゴール限定記念グッズ」をプレゼントいたします！"));
+        body.appendChild(box);
       }
 
       modal.classList.remove("hidden");
@@ -1332,344 +1562,421 @@
       document.getElementById("rewardModal").classList.add("hidden");
     }
 
-    function renderAdminView() {
-      const f = (id, val) => {
-        const el = document.getElementById(id);
-        if (el && document.activeElement !== el) el.value = val !== undefined ? val : "";
-      };
-      if (!isEditingManual) {
-        f("admManualDay", config.manualDaySold || 0);
-        f("admManualNight", config.manualNightSold || 0);
-      }
-      if (!isEditingPass) {
-        f("admNewPassInput", config.adminPass || DEFAULT_PASS);
-      }
-      const passDisp = document.getElementById("currentPassDisplay");
-      if (passDisp) passDisp.textContent = config.adminPass || DEFAULT_PASS;
-
-      f("admGoalTotal", config.goalTotal || 300);
-      f("admTicketPrice", config.ticketPrice || 3500);
-      f("admShippingFee", config.shippingFee !== undefined ? config.shippingFee : 120);
-      f("admStripeElectronicUrl", config.stripeElectronicUrl || DEFAULT_STRIPE_ELECTRONIC);
-      f("admStripePaperUrl", config.stripePaperUrl || DEFAULT_STRIPE_PAPER);
-      f("admBankInfo", config.bankInfo || DEFAULT_BANK_INFO);
-      f("admReward30_1", config.reward30Url1 || DEFAULT_REWARD30_IMG1);
-      f("admReward30_2", config.reward30Url2 || DEFAULT_REWARD30_IMG2);
-      f("admReward50", config.reward50Url);
-      f("admReward80", config.reward80Url);
-
-      const ruleBtn = document.getElementById("toggleCountRuleBtn");
-      if (ruleBtn) {
-        if (config.countOnlyPaid) {
-          ruleBtn.textContent = "🛡️ 現在：入金確認済のみメーター加算（クリックで切替）";
-          ruleBtn.className = "font-black px-3 py-1.5 rounded-lg shadow bg-indigo-700 text-white text-xs";
-        } else {
-          ruleBtn.textContent = "⚡ 現在：未入金でも申込時点で即時加算（クリックで切替）";
-          ruleBtn.className = "font-black px-3 py-1.5 rounded-lg shadow bg-amber-400 text-slate-950 text-xs";
-        }
-      }
-
-      const stats = getSalesStats();
-
-      const quickBadge = document.getElementById("adminTotalQuickBadge");
-      if (quickBadge) {
-        if (stats.totalSold > stats.totalGoal) {
-          quickBadge.textContent = "確定販売: " + stats.totalSold + " / 目標" + stats.totalGoal + "枚 (🔥 " + stats.pct + "% OVER! | +" + stats.overCount + "枚突破)";
-        } else {
-          quickBadge.textContent = "確定販売: " + stats.totalSold + " / 目標" + stats.totalGoal + "枚 (" + stats.pct + "% | 100%まであと" + stats.remaining + "枚)";
-        }
-      }
-      const dayBrk = document.getElementById("admDayBreakdown");
-      if (dayBrk) {
-        dayBrk.textContent = "Web確定:" + stats.webConfirmedDay + " (未入金:" + stats.webPendingDay + ") + 手売り:" + stats.manualDay + " = 計" + stats.daySold + "枚";
-      }
-      const nightBrk = document.getElementById("admNightBreakdown");
-      if (nightBrk) {
-        nightBrk.textContent = "Web確定:" + stats.webConfirmedNight + " (未入金:" + stats.webPendingNight + ") + 手売り:" + stats.manualNight + " = 計" + stats.nightSold + "枚";
-      }
-
-      const summaryEl = document.getElementById("adminStatsSummary");
-      if (summaryEl) {
-        summaryEl.textContent = "Web申込総数: " + orders.length + "件（入金済: " + orders.filter(o => o.paid).length + "件 ／ 未入金: " + orders.filter(o => !o.paid).length + "件）";
-      }
-
-      const listEl = document.getElementById("adminOrdersList");
-      if (!listEl) return;
-
-      if (orders.length === 0) {
-        listEl.innerHTML = '<div class="text-xs sm:text-sm text-slate-400 py-6 text-center">まだWebからのお申し込みはありません。</div>';
-        return;
-      }
-
-      const sorted = [...orders].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      listEl.innerHTML = sorted.map(o => {
-        const isPaper = o.ticketFormat === "paper";
-        const isBank = o.paymentMethod === "bank";
-        return '<div class="p-3.5 rounded-xl border ' + (o.paid ? 'bg-emerald-50/70 border-emerald-400' : 'bg-amber-50/50 border-amber-300') + ' text-xs sm:text-sm space-y-1.5">' +
-          '<div class="flex flex-wrap items-center justify-between gap-2">' +
-            '<div class="flex flex-wrap items-center gap-2">' +
-              '<span class="font-mono font-black bg-slate-900 text-amber-300 px-2 py-0.5 rounded">' + esc(o.orderNo) + '</span>' +
-              (o.paid
-                ? '<span class="bg-emerald-600 text-white font-black px-2 py-0.5 rounded-full text-xs">✅ 入金済</span>'
-                : '<span class="bg-amber-500 text-slate-950 font-black px-2 py-0.5 rounded-full text-xs">⏳ 未入金</span>') +
-              '<span class="font-black text-slate-900">' + esc(o.name) + ' 様</span>' +
-              '<span class="text-slate-500">(' + esc(o.email) + ')</span>' +
-              '<span class="font-black text-rose-600">昼:' + o.dayQty + '枚 / 夜:' + o.nightQty + '枚（計' + o.totalPrice.toLocaleString() + '円）</span>' +
-            '</div>' +
-            '<div class="flex items-center gap-2">' +
-              '<label class="inline-flex items-center gap-1 ' + (o.paid ? 'bg-emerald-600 text-white' : 'bg-white text-slate-900 border border-emerald-600') + ' px-2.5 py-1 rounded-lg font-black cursor-pointer">' +
-                '<input type="checkbox" ' + (o.paid ? 'checked' : '') + ' onchange="toggleOrderPaid(\'' + o.id + '\')" />' +
-                '<span>入金確認済</span>' +
-              '</label>' +
-              (isPaper ? (
-                '<label class="inline-flex items-center gap-1 bg-pink-50 px-2 py-1 rounded-lg border border-pink-300 font-bold text-pink-800 cursor-pointer">' +
-                  '<input type="checkbox" ' + (o.shipped ? 'checked' : '') + ' onchange="toggleOrderShipped(\'' + o.id + '\')" />' +
-                  '<span>発送済</span>' +
-                '</label>'
-              ) : '') +
-              '<button type="button" onclick="cancelOrderAdmin(\'' + o.id + '\')" class="text-rose-600 hover:underline font-bold ml-1">取消</button>' +
-            '</div>' +
-          '</div>' +
-          '<div class="text-xs text-slate-600 flex flex-wrap gap-3 pt-0.5">' +
-            '<span>種別：<strong>' + (isPaper ? '✉️ 紙チケット郵送' : '📱 電子チケット') + '</strong></span>' +
-            '<span>支払：<strong>' + (isBank ? '🏦 銀行振込（振込名義: ' + esc(o.payerName || o.name) + '）' : '💳 Stripeクレカ') + '</strong></span>' +
-            (isPaper ? '<span class="text-pink-700 font-bold">📮 宛名：【' + esc(o.recipientName || o.name) + ' 様】 〒' + esc(o.zip) + ' ' + esc(o.address) + ' (TEL: ' + esc(o.phone) + ')</span>' : '') +
-          '</div>' +
-        '</div>';
-      }).join("");
-    }
-
-    // ★ 管理画面最上部のパネルからパスワード変更
-    async function saveNewAdminPass() {
-      isEditingPass = false;
-      const newPass = document.getElementById("admNewPassInput").value.trim();
-      if (!newPass) {
-        alert("パスワードを空欄にすることはできません。1文字以上入力してください。");
-        document.getElementById("admNewPassInput").value = config.adminPass || DEFAULT_PASS;
-        return;
-      }
-      config.adminPass = newPass;
-      await pushConfigToCloud(false);
-      alert("🔑 ログインパスワードを「" + newPass + "」に変更しました！");
-      showAdminToast("🔑 パスワードを「" + newPass + "」に変更しました！");
-    }
-
-    // ★ ログインポップアップ画面から直接パスワードを変更してログインする処理
-    async function changePassFromModal() {
-      const curInput = document.getElementById("modalCurrentPass").value.trim();
-      const newInput = document.getElementById("modalNewPass").value.trim();
-      const msgEl = document.getElementById("modalPassMsg");
-      const currentPass = config.adminPass || DEFAULT_PASS;
-
-      msgEl.classList.remove("hidden");
-      if (curInput !== currentPass) {
-        msgEl.textContent = "❌ 現在のパスワードが違います。";
-        msgEl.className = "font-bold text-rose-600";
-        return;
-      }
-      if (!newInput) {
-        msgEl.textContent = "❌ 新しいパスワードを入力してください。";
-        msgEl.className = "font-bold text-rose-600";
-        return;
-      }
-
-      config.adminPass = newInput;
-      await pushConfigToCloud(false);
-      alert("🔑 パスワードを「" + newInput + "」に変更しました！管理画面へ移動します。");
-      closeLoginModal();
-      switchMode("admin");
-    }
-
-    async function toggleCountOnlyPaid() {
-      config.countOnlyPaid = !config.countOnlyPaid;
-      await pushConfigToCloud(false);
-    }
-
-    async function adjustManualSold(session, delta) {
-      if (session === "day") {
-        const cur = parseInt(config.manualDaySold, 10) || 0;
-        const next = Math.max(0, cur + delta);
-        config.manualDaySold = next;
-        document.getElementById("admManualDay").value = next;
-      } else {
-        const cur = parseInt(config.manualNightSold, 10) || 0;
-        const next = Math.max(0, cur + delta);
-        config.manualNightSold = next;
-        document.getElementById("admManualNight").value = next;
-      }
-      await pushConfigToCloud(false);
-    }
-
-    async function resetSingleManualSold(session) {
-      isEditingManual = false;
-      if (session === "day") {
-        config.manualDaySold = 0;
-        document.getElementById("admManualDay").value = 0;
-      } else {
-        config.manualNightSold = 0;
-        document.getElementById("admManualNight").value = 0;
-      }
-      config.manualSold = 0;
-      await pushConfigToCloud(false);
-      showAdminToast("✅ 手売り枚数を0にリセットしました");
-    }
-
-    async function resetAllManualSold() {
-      isEditingManual = false;
-      config.manualDaySold = 0;
-      config.manualNightSold = 0;
-      config.manualSold = 0;
-      document.getElementById("admManualDay").value = 0;
-      document.getElementById("admManualNight").value = 0;
-      await pushConfigToCloud(false);
-      showAdminToast("✅ 昼・夜の手売り枚数をすべて0枚にリセットしました！");
-    }
-
-    async function saveManualSoldOnly() {
-      isEditingManual = false;
-      const dVal = parseInt(document.getElementById("admManualDay").value, 10);
-      const nVal = parseInt(document.getElementById("admManualNight").value, 10);
-      config.manualDaySold = isNaN(dVal) ? 0 : Math.max(0, dVal);
-      config.manualNightSold = isNaN(nVal) ? 0 : Math.max(0, nVal);
-      config.manualSold = 0;
-      await pushConfigToCloud(true);
-    }
-
-    async function saveAdminConfig() {
-      isEditingManual = false;
-      isEditingPass = false;
-      const dVal = parseInt(document.getElementById("admManualDay").value, 10);
-      const nVal = parseInt(document.getElementById("admManualNight").value, 10);
-      const newPass = document.getElementById("admNewPassInput").value.trim();
-      if (newPass) config.adminPass = newPass;
-
-      config.manualDaySold = isNaN(dVal) ? 0 : Math.max(0, dVal);
-      config.manualNightSold = isNaN(nVal) ? 0 : Math.max(0, nVal);
-      config.manualSold = 0;
-      config.goalTotal = parseInt(document.getElementById("admGoalTotal").value, 10) || 300;
-      config.ticketPrice = parseInt(document.getElementById("admTicketPrice").value, 10) || 3500;
-      config.shippingFee = parseInt(document.getElementById("admShippingFee").value, 10) || 120;
-      config.stripeElectronicUrl = document.getElementById("admStripeElectronicUrl").value.trim() || DEFAULT_STRIPE_ELECTRONIC;
-      config.stripePaperUrl = document.getElementById("admStripePaperUrl").value.trim() || DEFAULT_STRIPE_PAPER;
-      config.bankInfo = document.getElementById("admBankInfo").value;
-      config.reward30Url1 = document.getElementById("admReward30_1").value.trim() || DEFAULT_REWARD30_IMG1;
-      config.reward30Url2 = document.getElementById("admReward30_2").value.trim() || DEFAULT_REWARD30_IMG2;
-      config.reward50Url = document.getElementById("admReward50").value.trim();
-      config.reward80Url = document.getElementById("admReward80").value.trim();
-      await pushConfigToCloud(true);
-    }
-
-    async function pushConfigToCloud(showAlert) {
-      isMutating = true;
-      renderAll();
-      try {
-        await fetch(getCleanDbUrl() + DB_NODE + "/config.json?_t=" + Date.now(), {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(config)
-        });
-        if (showAlert) showAdminToast("💾 設定をクラウドに保存しました！");
-      } catch (e) {}
-      isMutating = false;
-      await fetchCloudData(true);
-    }
-
-    async function clearAllWebOrders() {
-      isMutating = true;
-      orders = [];
-      myOrderIds = [];
-      localStorage.removeItem(KEY_MY_ORDERS);
-      renderAll();
-      try {
-        await fetch(getCleanDbUrl() + DB_NODE + "/orders.json?_t=" + Date.now(), {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ _empty: { cancelled: true } })
-        });
-        showAdminToast("🗑️ Webテスト申込データをすべて消去しました！");
-      } catch (e) {}
-      isMutating = false;
-      await fetchCloudData(true);
-    }
-
-    async function toggleOrderPaid(id) {
-      const target = orders.find(o => o.id === id);
-      if (!target) return;
-      target.paid = !target.paid;
-      await writeOrderToCloud(target);
-    }
-
-    async function toggleOrderShipped(id) {
-      const target = orders.find(o => o.id === id);
-      if (!target) return;
-      target.shipped = !target.shipped;
-      await writeOrderToCloud(target);
-    }
-
-    async function cancelOrderAdmin(id) {
-      const target = orders.find(o => o.id === id);
-      if (!target) return;
-      target.cancelled = true;
-      await writeOrderToCloud(target);
-    }
-
-    function exportCsv() {
-      const headers = ["整理番号", "申込者名", "発送先宛名", "振込名義", "メール", "昼枚数", "夜枚数", "送料", "合計金額", "チケット種別", "支払方法", "入金確認", "発送済", "郵便番号", "住所", "電話番号"];
-      const rows = orders.map(o => [
-        o.orderNo, o.name, o.recipientName || o.name, o.payerName || o.name, o.email, o.dayQty, o.nightQty, o.shippingFee || 0, o.totalPrice,
-        o.ticketFormat === "paper" ? "紙チケット郵送" : "電子チケット",
-        o.paymentMethod === "stripe" ? "Stripe" : "銀行振込",
-        o.paid ? "入金済" : "未入金", o.shipped ? "発送済" : "未",
-        o.zip || "", o.address || "", o.phone || ""
-      ]);
-      const csvContent = "\uFEFF" + [headers, ...rows].map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\n");
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "koioru_tickets_20270109.csv";
-      a.click();
-    }
-
+    // ==================== 管理者ログイン・API連携 ====================
     function openLoginModal() {
+      if (currentAdminUser) {
+        switchMode("admin");
+        loadAdminOrders();
+        return;
+      }
       document.getElementById("adminPassInput").value = "";
-      document.getElementById("modalCurrentPass").value = "";
-      document.getElementById("modalNewPass").value = "";
       document.getElementById("loginErr").classList.add("hidden");
-      document.getElementById("modalPassMsg").classList.add("hidden");
       document.getElementById("loginModal").classList.remove("hidden");
-      setTimeout(() => document.getElementById("adminPassInput").focus(), 50);
+      setTimeout(() => document.getElementById("adminEmailInput").focus(), 50);
     }
 
     function closeLoginModal() {
       document.getElementById("loginModal").classList.add("hidden");
     }
 
-    function checkAdminLogin() {
-      const currentPass = config.adminPass || DEFAULT_PASS;
-      if (document.getElementById("adminPassInput").value.trim() === currentPass) {
+    async function adminLogin() {
+      const errEl = document.getElementById("loginErr");
+      errEl.classList.add("hidden");
+
+      if (!isConfigured || !auth) {
+        errEl.textContent = "FirebaseおよびAPI設定が未完了です。";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      const email = document.getElementById("adminEmailInput").value.trim();
+      const pass = document.getElementById("adminPassInput").value;
+      if (!email || !pass) {
+        errEl.textContent = "メールアドレスとパスワードを入力してください。";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      const btn = document.getElementById("adminLoginSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "認証中...";
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email, pass);
+        currentAdminUser = cred.user;
+        await loadAdminOrders();
+        document.getElementById("adminEmailLabel").textContent = cred.user.email || cred.user.uid;
         closeLoginModal();
         switchMode("admin");
-      } else {
-        document.getElementById("loginErr").classList.remove("hidden");
+        try {
+          await apiFetch("/admin/connection", {requireAdmin:true});
+          showAdminToast("管理者ログインとStripe接続を確認しました");
+        } catch {
+          showAdminToast("管理者ログイン済み。Stripe接続は要確認です");
+        }
+      } catch (err) {
+        await signOut(auth).catch(() => {});
+        currentAdminUser = null;
+        errEl.textContent = "ログインに失敗しました（メールアドレス・パスワードまたは管理者権限をご確認ください）。";
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "ログイン";
       }
     }
 
+    async function adminLogout() {
+      currentAdminUser = null;
+      adminOrders = [];
+      if (auth) await signOut(auth);
+      switchMode("user");
+    }
+
+    async function loadAdminOrders() {
+      if (!currentAdminUser) return;
+      const data = await apiFetch("/admin/orders", { requireAdmin: true });
+      adminOrders = Array.isArray(data.orders) ? data.orders : [];
+      if (data.config) publicConfig = Object.assign({}, publicConfig, data.config);
+      renderAdminView();
+    }
+
+    async function changeAdminPassword() {
+      if (!currentAdminUser || !auth.currentUser) return;
+      const curPass = document.getElementById("admCurrentAuthPass").value;
+      const newPass = document.getElementById("admNewAuthPass").value;
+      if (!curPass || !newPass || newPass.length < 8) {
+        alert("現在のパスワードと、8文字以上の新しいパスワードを入力してください。");
+        return;
+      }
+      try {
+        const credential = EmailAuthProvider.credential(auth.currentUser.email, curPass);
+        await reauthenticateWithCredential(auth.currentUser, credential);
+        await updatePassword(auth.currentUser, newPass);
+        document.getElementById("admCurrentAuthPass").value = "";
+        document.getElementById("admNewAuthPass").value = "";
+        showAdminToast("🔑 管理者パスワードを変更しました");
+      } catch (err) {
+        alert("パスワード変更に失敗しました。現在のパスワードをご確認ください。");
+      }
+    }
+
+    // ★ DOM生成のみで安全に注文一覧を構築（インラインハンドラ一切なし）
+    function renderAdminView() {
+      const setVal = (id, val) => {
+        const input = document.getElementById(id);
+        if (input && document.activeElement !== input) input.value = val !== undefined ? val : "";
+      };
+      if (!isEditingManual) {
+        setVal("admManualDay", publicConfig.manualDaySold || 0);
+        setVal("admManualNight", publicConfig.manualNightSold || 0);
+      }
+      setVal("admGoalTotal", publicConfig.goalTotal || 300);
+      setVal("admTicketPrice", publicConfig.ticketPrice || 3500);
+      setVal("admShippingFee", publicConfig.shippingFee !== undefined ? publicConfig.shippingFee : 120);
+      setVal("admBankInfo", publicConfig.bankInfo || DEFAULT_BANK_INFO);
+      setVal("admReward30_1", publicConfig.reward30Url1 || DEFAULT_REWARD30_IMG1);
+      setVal("admReward30_2", publicConfig.reward30Url2 || DEFAULT_REWARD30_IMG2);
+      setVal("admReward50", publicConfig.reward50Url);
+      setVal("admReward80", publicConfig.reward80Url);
+
+      const ruleBtn = document.getElementById("toggleCountRuleBtn");
+      if (publicConfig.countOnlyPaid) {
+        ruleBtn.textContent = "🛡️ 現在：入金確認済のみメーター加算（クリックで切替）";
+        ruleBtn.className = "font-black px-3 py-1.5 rounded-lg shadow bg-indigo-700 text-white text-xs cursor-pointer";
+      } else {
+        ruleBtn.textContent = "⚡ 現在：未入金でも申込時点で即時加算（クリックで切替）";
+        ruleBtn.className = "font-black px-3 py-1.5 rounded-lg shadow bg-amber-400 text-slate-950 text-xs cursor-pointer";
+      }
+
+      const stats = getPublicSalesStats();
+      const quickBadge = document.getElementById("adminTotalQuickBadge");
+      quickBadge.textContent = stats.totalSold > stats.totalGoal
+        ? "確定販売: " + stats.totalSold + " / 目標" + stats.totalGoal + "枚 (🔥 " + stats.pct + "% OVER! | +" + stats.overCount + "枚突破)"
+        : "確定販売: " + stats.totalSold + " / 目標" + stats.totalGoal + "枚 (" + stats.pct + "% | 100%まであと" + stats.remaining + "枚)";
+
+      document.getElementById("admDayBreakdown").textContent =
+        "Web確定:" + stats.webConfirmedDay + " (未入金:" + stats.webPendingDay + ") + 手売り:" + stats.manualDay + " = 計" + stats.daySold + "枚";
+      document.getElementById("admNightBreakdown").textContent =
+        "Web確定:" + stats.webConfirmedNight + " (未入金:" + stats.webPendingNight + ") + 手売り:" + stats.manualNight + " = 計" + stats.nightSold + "枚";
+      document.getElementById("adminStatsSummary").textContent =
+        "Web申込総数: " + adminOrders.length + "件（入金済: " + adminOrders.filter((o) => o.paid).length + "件 ／ 未入金: " + adminOrders.filter((o) => !o.paid).length + "件）";
+
+      const listEl = document.getElementById("adminOrdersList");
+      clearEl(listEl);
+
+      if (adminOrders.length === 0) {
+        listEl.appendChild(el("div", "text-xs sm:text-sm text-slate-400 py-6 text-center", "まだWebからのお申し込みはありません。"));
+        return;
+      }
+
+      adminOrders.forEach((o) => {
+        const isPaper = o.ticketFormat === "paper";
+        const isBank = o.paymentMethod === "bank";
+
+        const card = el(
+          "div",
+          "p-3.5 rounded-xl border text-xs sm:text-sm space-y-1.5 " + (o.paid ? "bg-emerald-50/70 border-emerald-400" : "bg-amber-50/50 border-amber-300")
+        );
+
+        // 上段：概要と操作ボタン
+        const topRow = el("div", "flex flex-wrap items-center justify-between gap-2");
+
+        const infoGroup = el("div", "flex flex-wrap items-center gap-2");
+        infoGroup.appendChild(el("span", "font-mono font-black bg-slate-900 text-amber-300 px-2 py-0.5 rounded", o.orderNo));
+        infoGroup.appendChild(el("span", o.paid ? "bg-emerald-600 text-white font-black px-2 py-0.5 rounded-full text-xs" : "bg-amber-500 text-slate-950 font-black px-2 py-0.5 rounded-full text-xs", o.paid ? "✅ 入金済" : "⏳ 未入金"));
+        if (isPaper) {
+          infoGroup.appendChild(el("span", o.shipped ? "bg-sky-600 text-white font-black px-2 py-0.5 rounded-full text-xs" : "bg-pink-100 text-pink-800 border border-pink-300 font-black px-2 py-0.5 rounded-full text-xs", o.shipped ? "✅ 発送済み" : "📦 発送待ち"));
+        }
+        if (o.paymentAlert) {
+          infoGroup.appendChild(el("span", "bg-rose-600 text-white font-black px-2 py-0.5 rounded-full text-xs", "⚠️ 金額/枚数不一致アラート"));
+        }
+        infoGroup.appendChild(el("span", "font-black text-slate-900", (o.name || "") + " 様"));
+        infoGroup.appendChild(el("span", "text-slate-500", "(" + (o.email || "") + ")"));
+        infoGroup.appendChild(el("span", "font-black text-rose-600", "昼:" + (o.dayQty || 0) + "枚 / 夜:" + (o.nightQty || 0) + "枚（計" + Number(o.totalPrice || 0).toLocaleString() + "円）"));
+        topRow.appendChild(infoGroup);
+
+        // 操作コントロール（すべてdata属性＋親のイベント委譲）
+        const ctrlGroup = el("div", "flex flex-wrap items-center gap-2");
+
+        const paidLabel = el("label", "inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-black cursor-pointer " + (o.paid ? "bg-emerald-600 text-white" : "bg-white text-slate-900 border border-emerald-600"));
+        const paidCb = document.createElement("input");
+        paidCb.type = "checkbox";
+        paidCb.checked = Boolean(o.paid);
+        paidCb.dataset.action = "toggle-paid";
+        paidCb.dataset.orderId = o.id;
+        paidLabel.appendChild(paidCb);
+        paidLabel.appendChild(el("span", "", "入金確認済"));
+        ctrlGroup.appendChild(paidLabel);
+
+        if (isPaper) {
+          const shipLabel = el("label", "inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-black cursor-pointer " + (o.shipped ? "bg-sky-600 text-white" : "bg-pink-50 text-pink-800 border border-pink-300"));
+          const shipCb = document.createElement("input");
+          shipCb.type = "checkbox";
+          shipCb.checked = Boolean(o.shipped);
+          shipCb.dataset.action = "toggle-shipped";
+          shipCb.dataset.orderId = o.id;
+          shipLabel.appendChild(shipCb);
+          shipLabel.appendChild(el("span", "", o.shipped ? "発送済み" : "発送待ち→済"));
+          ctrlGroup.appendChild(shipLabel);
+        }
+
+        const linkBtn = el("button", "bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-2 py-1 rounded-lg text-xs cursor-pointer", "📧 確認リンク送信");
+        linkBtn.type = "button";
+        linkBtn.dataset.action = "send-link";
+        linkBtn.dataset.orderId = o.id;
+        ctrlGroup.appendChild(linkBtn);
+
+        const cancelBtn = el("button", "text-rose-600 hover:underline font-bold ml-1 cursor-pointer", "取消");
+        cancelBtn.type = "button";
+        cancelBtn.dataset.action = "cancel-order";
+        cancelBtn.dataset.orderId = o.id;
+        ctrlGroup.appendChild(cancelBtn);
+
+        const delBtn = el("button", "text-slate-500 hover:text-rose-700 underline text-xs cursor-pointer", "削除");
+        delBtn.type = "button";
+        delBtn.dataset.action = "delete-order";
+        delBtn.dataset.orderId = o.id;
+        ctrlGroup.appendChild(delBtn);
+
+        topRow.appendChild(ctrlGroup);
+        card.appendChild(topRow);
+
+        // 下段：詳細情報（すべてtextContentで安全表示）
+        const detailRow = el("div", "text-xs text-slate-600 flex flex-wrap gap-3 pt-0.5");
+        detailRow.appendChild(el("span", "", "種別：" + (isPaper ? "✉️ 紙チケット郵送" : "📱 電子チケット")));
+        detailRow.appendChild(el("span", "", "支払：" + (isBank ? "🏦 銀行振込（振込名義: " + (o.payerName || o.name || "") + "）" : "💳 Stripeクレカ")));
+        if (isPaper) {
+          detailRow.appendChild(el("span", "text-pink-700 font-bold", "📮 宛名：【" + (o.recipientName || o.name || "") + " 様】 〒" + (o.zip || "") + " " + (o.address || "") + " (TEL: " + (o.phone || "") + ")"));
+        }
+        card.appendChild(detailRow);
+
+        listEl.appendChild(card);
+      });
+    }
+
+    async function updateOrderAdmin(orderId, patch, inputEl) {
+      try {
+        const data = await apiFetch("/admin/orders/" + encodeURIComponent(orderId), {
+          method: "PATCH",
+          requireAdmin: true,
+          body: patch
+        });
+        const idx = adminOrders.findIndex((o) => o.id === orderId);
+        if (idx >= 0 && data.order) adminOrders[idx] = data.order;
+        renderAdminView();
+        showAdminToast("✅ 注文ステータスを更新しました");
+      } catch (err) {
+        if (inputEl) inputEl.checked = !inputEl.checked;
+        alert(err.message);
+      }
+    }
+
+    async function cancelOrderAdmin(orderId) {
+      const target = adminOrders.find((o) => o.id === orderId);
+      if (!target) return;
+      if (!confirm("注文「" + target.orderNo + "（" + target.name + " 様）」を取消しますか？")) return;
+      try {
+        await apiFetch("/admin/orders/" + encodeURIComponent(orderId), {
+          method: "PATCH",
+          requireAdmin: true,
+          body: { cancelled: true }
+        });
+        adminOrders = adminOrders.filter((o) => o.id !== orderId);
+        renderAdminView();
+        showAdminToast("注文を取消しました");
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function deleteOrderAdmin(orderId) {
+      const target = adminOrders.find((o) => o.id === orderId);
+      if (!target) return;
+      if (!confirm("テスト注文「" + target.orderNo + "」を完全削除しますか？（元に戻せません）")) return;
+      try {
+        await apiFetch("/admin/orders/" + encodeURIComponent(orderId), {
+          method: "DELETE",
+          requireAdmin: true
+        });
+        adminOrders = adminOrders.filter((o) => o.id !== orderId);
+        renderAdminView();
+        showAdminToast("🗑️ 注文を削除しました");
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function resendStatusLinkAdmin(orderId) {
+      const target = adminOrders.find((o) => o.id === orderId);
+      if (!target) return;
+      if (!confirm(target.name + " 様（" + target.email + "）へ状況確認リンクを再送しますか？")) return;
+      try {
+        await apiFetch("/admin/orders/" + encodeURIComponent(orderId) + "/send-link", {
+          method: "POST",
+          requireAdmin: true
+        });
+        showAdminToast("📧 確認リンクメールを送信しました");
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function pushConfigAdmin(nextConfig, toastMsg) {
+      try {
+        const data = await apiFetch("/admin/config", {
+          method: "PUT",
+          requireAdmin: true,
+          body: nextConfig
+        });
+        if (data.config) publicConfig = Object.assign({}, publicConfig, data.config);
+        renderAll();
+        if (toastMsg) showAdminToast(toastMsg);
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function toggleCountOnlyPaid() {
+      await pushConfigAdmin(Object.assign({}, publicConfig, { countOnlyPaid: !publicConfig.countOnlyPaid }), "反映ルールを更新しました");
+    }
+
+    async function adjustManualSold(session, delta) {
+      const next = Object.assign({}, publicConfig);
+      if (session === "day") {
+        next.manualDaySold = Math.max(0, (parseInt(publicConfig.manualDaySold, 10) || 0) + delta);
+      } else {
+        next.manualNightSold = Math.max(0, (parseInt(publicConfig.manualNightSold, 10) || 0) + delta);
+      }
+      await pushConfigAdmin(next, "");
+    }
+
+    async function resetSingleManualSold(session) {
+      isEditingManual = false;
+      const next = Object.assign({}, publicConfig);
+      if (session === "day") next.manualDaySold = 0;
+      else next.manualNightSold = 0;
+      await pushConfigAdmin(next, "✅ 手売り枚数を0にリセットしました");
+    }
+
+    async function resetAllManualSold() {
+      if (!confirm("昼・夜の手売り累計枚数を0にリセットしますか？（Web注文データは消えません）")) return;
+      isEditingManual = false;
+      await pushConfigAdmin(Object.assign({}, publicConfig, { manualDaySold: 0, manualNightSold: 0 }), "✅ 手売りを一括0リセットしました");
+    }
+
+    async function saveManualSoldOnly() {
+      isEditingManual = false;
+      const dVal = parseInt(document.getElementById("admManualDay").value, 10);
+      const nVal = parseInt(document.getElementById("admManualNight").value, 10);
+      await pushConfigAdmin(Object.assign({}, publicConfig, {
+        manualDaySold: isNaN(dVal) ? 0 : Math.max(0, dVal),
+        manualNightSold: isNaN(nVal) ? 0 : Math.max(0, nVal)
+      }), "💾 手売り枚数を保存しました");
+    }
+
+    async function saveAdminConfig() {
+      isEditingManual = false;
+      const dVal = parseInt(document.getElementById("admManualDay").value, 10);
+      const nVal = parseInt(document.getElementById("admManualNight").value, 10);
+      await pushConfigAdmin({
+        goalTotal: parseInt(document.getElementById("admGoalTotal").value, 10) || 300,
+        dayCap: publicConfig.dayCap || 264,
+        nightCap: publicConfig.nightCap || 264,
+        ticketPrice: parseInt(document.getElementById("admTicketPrice").value, 10) || 3500,
+        shippingFee: parseInt(document.getElementById("admShippingFee").value, 10) || 120,
+        manualDaySold: isNaN(dVal) ? 0 : Math.max(0, dVal),
+        manualNightSold: isNaN(nVal) ? 0 : Math.max(0, nVal),
+        countOnlyPaid: publicConfig.countOnlyPaid,
+        bankInfo: document.getElementById("admBankInfo").value,
+        reward30Url1: document.getElementById("admReward30_1").value.trim() || DEFAULT_REWARD30_IMG1,
+        reward30Url2: document.getElementById("admReward30_2").value.trim() || DEFAULT_REWARD30_IMG2,
+        reward50Url: document.getElementById("admReward50").value.trim(),
+        reward80Url: document.getElementById("admReward80").value.trim()
+      }, "💾 公開設定を保存しました");
+    }
+
+    async function syncLegacyData() {
+      try {
+        const data = await apiFetch("/admin/sync-legacy", { method: "POST", requireAdmin: true });
+        await refreshPublic();
+        if (data.config) publicConfig = Object.assign({}, publicConfig, data.config);
+        await loadAdminOrders();
+        showAdminToast("✅ 既存注文を残したまま集計・公開設定を同期しました");
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function exportCsv() {
+      if (!currentAdminUser) return;
+      const headers = ["整理番号", "申込者名", "発送先宛名", "振込名義", "メール", "昼枚数", "夜枚数", "送料", "合計金額", "チケット種別", "支払方法", "入金確認", "発送状況", "郵便番号", "住所", "電話番号"];
+      const rows = adminOrders.map((o) => [
+        o.orderNo, o.name, o.recipientName || o.name, o.payerName || o.name, o.email, o.dayQty, o.nightQty, o.shippingFee || 0, o.totalPrice,
+        o.ticketFormat === "paper" ? "紙チケット郵送" : "電子チケット",
+        o.paymentMethod === "stripe" ? "Stripe" : "銀行振込",
+        o.paid ? "入金済" : "未入金",
+        o.ticketFormat === "paper" ? (o.shipped ? "発送済み" : "発送待ち") : "対象外",
+        o.zip || "", o.address || "", o.phone || ""
+      ]);
+      const csvContent = "\uFEFF" + [headers, ...rows].map((r) => r.map((v) => '"' + String(v ?? "").replace(/^[=+@\-\t\r\n]/, m => "\x27"+m).replace(/"/g, '""') + '"').join(",")).join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "koioru_tickets_20270109.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
     function switchMode(mode) {
-      if (mode === "admin") {
+      if (mode === "admin" && currentAdminUser) {
         document.getElementById("userView").classList.add("hidden");
         document.getElementById("adminView").classList.remove("hidden");
-        fetchCloudData(true);
+        renderAdminView();
       } else {
         document.getElementById("adminView").classList.add("hidden");
         document.getElementById("userView").classList.remove("hidden");
       }
       window.scrollTo({ top: 0 });
-    }
-
-    function esc(s) {
-      if (!s) return "";
-      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
     initApp();
