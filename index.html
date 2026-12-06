@@ -754,6 +754,30 @@
     }
 
     function bindStaticEventListeners() {
+      ["day", "night", "both"].forEach((t) => {
+        document.getElementById("btnSession_" + t).addEventListener("click", () => selectSessionType(t));
+      });
+      ["electronic", "paper"].forEach((f) => {
+        document.getElementById("btnFormat_" + f).addEventListener("click", () => selectTicketFormat(f));
+      });
+      ["stripe", "bank"].forEach((p) => {
+        document.getElementById("btnPay_" + p).addEventListener("click", () => selectPaymentMethod(p));
+      });
+
+      document.getElementById("dayQtySelect").addEventListener("change", updateTotalAmount);
+      document.getElementById("nightQtySelect").addEventListener("change", updateTotalAmount);
+      document.getElementById("submitOrderBtn").addEventListener("click", submitOrder);
+
+      document.getElementById("requestStatusLinkBtn").addEventListener("click", requestStatusLink);
+      document.getElementById("refreshMyOrdersBtn").addEventListener("click", () => fetchMyOrderStatus(true));
+      document.getElementById("scrollToFormBtn").addEventListener("click", () => {
+        document.getElementById("orderFormSection").scrollIntoView({ behavior: "smooth" });
+      });
+
+      document.getElementById("closeRewardModalXBtn").addEventListener("click", closeRewardModal);
+      document.getElementById("closeRewardModalBtn").addEventListener("click", closeRewardModal);
+
+
       // 特典一覧ボタン（イベント委譲）
       document.getElementById("rewardsGrid").addEventListener("click", (e) => {
         const btn = e.target.closest("button[data-reward-type]");
